@@ -2,7 +2,7 @@
 # The dashboard URL comes from ~/.config/dashboard-kiosk.env, written by setup.sh.
 # shellcheck source=/dev/null
 . "$HOME/.config/dashboard-kiosk.env"
-: "${DASHBOARD_URL:?DASHBOARD_URL missing from ~/.config/dashboard-kiosk.env; re-run bin/pi setup}"
+: "${DASHBOARD_URL:?DASHBOARD_URL missing from ~/.config/dashboard-kiosk.env; re-run 'just pi setup'}"
 
 # Display power (see display.sh): dim or sleep when idle, per the cron ranges in the settings file.
 # Replaces any copies from an earlier launch.

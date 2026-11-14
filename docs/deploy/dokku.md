@@ -57,12 +57,12 @@ characters quoted for the remote shell, for example `config:set app KEY=$(printf
 ## Deploy
 
 ```sh
-bin/deploy           # staging (git remote dokku-next)
-bin/deploy prod      # production (git remote dokku), after a confirmation
-bin/logs             # tail staging's logs; bin/logs prod for production
+just deploy          # staging (git remote dokku-next)
+just deploy prod     # production (git remote dokku), after a confirmation
+just logs            # tail staging's logs; `just logs prod` for production
 ```
 
-`bin/deploy` pushes a commit built just for Dokku: the current commit plus your private extensions
+`just deploy` pushes a commit built just for Dokku: the current commit plus your private extensions
 gathered into `local/` (see [extending.md](../extending.md)). It force-pushes, since each deploy commit
 is new; the repo's own history never includes it. Screens reload themselves when the new build is up.
 
@@ -71,5 +71,5 @@ is new; the repo's own history never includes it. Screens reload themselves when
 Any reverse proxy in front of Dokku works, as long as it passes WebSockets through on `/ws`. If the
 dashboard sits behind an authenticating proxy (Cloudflare Access, for example), hooks need a way
 through it: a bypass rule for `/hooks/*`, a service token the caller sends, or calling the server on
-the local network directly. `bin/hook` sends Cloudflare service-token headers when
+the local network directly. `just hook` sends Cloudflare service-token headers when
 `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET` are set.

@@ -15,5 +15,5 @@ __pycache__/
 
 # Private extensions (modules, themes, widgets): usually a clone of a private repo. See docs/extending.md.
 /local/
-# Private Rust tests, linked in from local/tests by bin/test
+# Private Rust tests, linked in from local/tests by `just test`
 /server/tests/local_*

@@ -16,10 +16,10 @@ local/
   widgets/<name>.tsx     custom widgets, usable in Lua views as ui.<name>
   lib/<name>.lua         shared Lua libraries any module can require("<name>")
   application.lua        optional: replaces the repo's application.lua
-  tests/*.rs             optional: Rust tests for your modules, run by bin/test
+  tests/*.rs             optional: Rust tests for your modules, run by just test
 ```
 
-`bin/setup` creates it from `local.example/`, a starter copy with a README and an example
+`just setup` creates it from `local.example/`, a starter copy with a README and an example
 `application.lua`. Make it a git repo of its own and push it somewhere private:
 
 ```sh
@@ -29,7 +29,7 @@ gh repo create dashboard-local --private --source . --push
 ```
 
 On another machine, set `LOCAL_REPO=git@github.com:you/dashboard-local.git` in `.env` and
-`bin/setup` clones it into `local/`.
+`just setup` clones it into `local/`.
 
 ## Folders anywhere
 
@@ -88,15 +88,15 @@ views can use its name.
 
 ## Deploying
 
-`bin/deploy` builds the commit it pushes to Dokku from the current commit plus every extension
+`just deploy` builds the commit it pushes to Dokku from the current commit plus every extension
 folder, gathered into `local/`. The Docker image builds whatever `local/` holds, so production gets
 your modules, themes and widgets without them ever entering this repo's history. `DEPLOY_DRY_RUN=1
-bin/deploy` lists what would ship.
+just deploy` lists what would ship.
 
 A plain `docker build` works the same way: whatever is in `local/` at build time is included.
 
 ## Tests
 
-`bin/test` runs the tests that live in `local/` too: `*.test.tsx` files next to your components, and
+`just test` runs the tests that live in `local/` too: `*.test.tsx` files next to your components, and
 Rust tests in `local/tests/`, which it links into the server's tests before running cargo. Rust
 tests load your modules from `../local/modules/<name>/module.lua`, relative to the server crate.

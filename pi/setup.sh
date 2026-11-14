@@ -2,19 +2,19 @@
 # Idempotent kiosk setup for the dashboard Pi. Safe to re-run at any time.
 #
 # Runs ON the Pi as the kiosk user (admin) with passwordless sudo.
-# Invoked by `bin/pi setup`, which first copies this directory to ~/dashboard-pi.
+# Invoked by `just pi setup`, which first copies this directory to ~/dashboard-pi.
 #
 # Assumes Raspberry Pi OS Desktop (Bookworm or newer, labwc session) flashed with
 # Raspberry Pi Imager, with hostname/user/ssh key already set. See docs/pi.md.
 set -euo pipefail
 
 # The dashboard's hostname, and optionally the LAN IP to pin it to (a hosts override, for when local DNS
-# cannot be trusted). bin/pi passes both from your .env.
+# cannot be trusted). `just pi` passes both from your .env.
 DASHBOARD_HOST="${DASHBOARD_HOST:?set DASHBOARD_HOST, e.g. dashboard.example.com}"
 DASHBOARD_IP="${DASHBOARD_IP:-}"
 
 # What kiosk.sh opens, and the display power settings display.sh reads. Values are quoted for the shell
-# (the cron ranges have spaces). `setup.sh settings` writes just this file; bin/pi push uses that.
+# (the cron ranges have spaces). `setup.sh settings` writes just this file; `just pi push` uses that.
 write_settings() {
   mkdir -p "$HOME/.config"
   {
@@ -110,4 +110,4 @@ install_file "$SRC_DIR/kiosk.desktop" "$HOME/.config/autostart/kiosk.desktop" 06
 install_file "$SRC_DIR/kanshi.config" "$HOME/.config/kanshi/config"           0644
 install_file "$SRC_DIR/labwc-rc.xml"  "$HOME/.config/labwc/rc.xml"            0644
 
-step "done. reboot (or 'bin/pi restart') to apply."
+step "done. reboot (or 'just pi restart') to apply."

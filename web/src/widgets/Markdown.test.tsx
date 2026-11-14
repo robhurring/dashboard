@@ -18,7 +18,7 @@ Shipped **today** with _care_ and ~~drama~~. See [the notes](https://example.com
 | api | up |
 
 \`\`\`sh
-bin/deploy prod
+just deploy prod
 \`\`\`
 
 > Quoted.
@@ -40,7 +40,7 @@ describe("ui.markdown", () => {
     const boxes = screen.getAllByRole("checkbox");
     expect(boxes.map((b) => b.getAttribute("aria-checked"))).toEqual(["true", "false"]);
     expect(screen.getByRole("table")).toHaveTextContent("api");
-    expect(container.querySelector("pre code")?.textContent).toContain("bin/deploy prod");
+    expect(container.querySelector("pre code")?.textContent).toContain("just deploy prod");
     expect(container.querySelector("blockquote")).toHaveTextContent("Quoted.");
     expect(screen.getByRole("img", { name: "chart" })).toHaveAttribute("src", "https://example.com/chart.png");
   });

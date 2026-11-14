@@ -4,9 +4,9 @@ cd "$(dirname "$0")/.."
 
 usage() {
   cat <<'USAGE'
-usage: bin/hook                          list every hook the server offers
-       bin/hook <instance>[/<hook>]      show a hook's contract (auth, schema, example)
-       bin/hook <instance>/<hook> <file|->   POST a JSON payload, signed with HMAC-SHA256
+usage: just hook                          list every hook the server offers
+       just hook <instance>[/<hook>]      show a hook's contract (auth, schema, example)
+       just hook <instance>/<hook> <file|->   POST a JSON payload, signed with HMAC-SHA256
 
   DASHBOARD_URL   server to talk to (default http://localhost:$PORT from .env, else http://localhost:4000)
   HOOKS_TOKEN     the shared hook token, sent as "Authorization: Bearer ..." when the server requires one
@@ -14,7 +14,7 @@ usage: bin/hook                          list every hook the server offers
   CF_ACCESS_CLIENT_ID / CF_ACCESS_CLIENT_SECRET
                   a Cloudflare Access service token; sent as headers when set (needed behind Cloudflare Access)
 
-  example: echo '{"text":"Backup finished"}' | bin/hook echo/say -
+  example: echo '{"text":"Backup finished"}' | just hook echo/say -
 USAGE
 }
 [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]] && { usage; exit 0; }

@@ -41,12 +41,12 @@ plain status codes (401, 404, 413, 429, 500) without internals.
 type, schema and example (never secrets); `GET /hooks/openapi.json` is the same as OpenAPI 3.1.
 An agent can read the contract and send a valid payload without anyone writing it down.
 
-`bin/hook` wraps all of this:
+`just hook` wraps all of this:
 
 ```sh
-bin/hook                                  # list hooks
-bin/hook echo/say                         # describe one
-echo '{"text":"Backup finished"}' | bin/hook echo/say -
+just hook                                 # list hooks
+just hook echo/say                        # describe one
+echo '{"text":"Backup finished"}' | just hook echo/say -
 ```
 
 It reads `DASHBOARD_URL` and `HOOKS_TOKEN` from your environment or `.env`, and sends Cloudflare

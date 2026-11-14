@@ -2,7 +2,7 @@
 
 How to turn a Raspberry Pi and a touch display into a wall screen that boots straight into the
 dashboard, full-screen, with no keyboard or mouse. Everything the Pi needs lives in `pi/`, and
-`bin/pi` applies it over ssh from your computer. Setup is idempotent: run it again any time and it
+`just pi` applies it over ssh from your computer. Setup is idempotent: run it again any time and it
 only changes what has drifted.
 
 The dashboard itself runs elsewhere (a server, a homelab box, a Dokku host); the Pi only shows it.
@@ -35,7 +35,7 @@ Put the card in, power on, and give it a few minutes for the first boot.
 
 ## 2. Reach it over ssh
 
-`bin/pi` connects to whatever ssh host `PI_HOST` names: `admin@dashboard-kiosk.local` works, or an
+`just pi` connects to whatever ssh host `PI_HOST` names: `admin@dashboard-kiosk.local` works, or an
 alias in `~/.ssh/config` on your computer. The examples here use an alias called `pi`:
 
 ```
@@ -67,7 +67,7 @@ public address. With it set, the Pi always reaches the dashboard directly on you
 ## 4. Run setup
 
 ```sh
-bin/pi setup
+just pi setup
 ssh pi sudo reboot
 ```
 
@@ -98,7 +98,7 @@ each active during cron ranges you choose. A touch always brings the screen back
 
 Ranges are cron expressions (`minute hour day-of-month month day-of-week`, with `*`, `,`, `-` and `/`;
 Sunday is 0 or 7). Separate several with `;`. Where both states' ranges match, sleep wins; outside both,
-the screen stays bright. Put the settings in `.env` and run `bin/pi push && bin/pi restart`.
+the screen stays bright. Put the settings in `.env` and run `just pi push && just pi restart`.
 
 Only the display changes. The browser keeps running and stays connected, so the dashboard is current
 the moment the screen wakes. Turning the panel off with its backlight at zero is the Pi's low-power
@@ -111,17 +111,17 @@ backlight (`/sys/class/backlight`) and the panel (`wlopm`).
 
 | Command | Does |
 |---|---|
-| `bin/pi setup` | the full setup above; safe to re-run |
-| `bin/pi push` | copies the kiosk files to the Pi without restarting anything |
-| `bin/pi restart` | relaunches the kiosk browser, no reboot |
-| `bin/pi pull` | copies the files from the Pi back into `pi/`, after tweaking them on the Pi |
+| `just pi setup` | the full setup above; safe to re-run |
+| `just pi push` | copies the kiosk files to the Pi without restarting anything |
+| `just pi restart` | relaunches the kiosk browser, no reboot |
+| `just pi pull` | copies the files from the Pi back into `pi/`, after tweaking them on the Pi |
 
 New dashboard builds need nothing on the Pi: every open screen reloads itself when a new version
 ships.
 
 ## The kiosk files
 
-The files in `pi/` are the source of truth. Edit them in the repo, then `bin/pi push`.
+The files in `pi/` are the source of truth. Edit them in the repo, then `just pi push`.
 
 | Repo file | Installed at | Purpose |
 |---|---|---|
@@ -154,7 +154,7 @@ ssh pi 'libinput list-devices | grep -A1 -i touch'
 
 Then set the output, mode and `transform` (0, 90, 180 or 270) in `pi/kanshi.config`, and the touch
 device's name and output in `pi/labwc-rc.xml`. Change rotation in both files together, or touches land
-in the wrong place. `bin/pi push && bin/pi restart` applies them; a reboot makes sure.
+in the wrong place. `just pi push && just pi restart` applies them; a reboot makes sure.
 
 An HDMI monitor in landscape usually needs neither file: delete the profile from `kanshi.config` and
 the touch mapping from `labwc-rc.xml`.
@@ -173,7 +173,7 @@ Anything other than `throttled=0x0` means the supply or cable can't keep up, and
 compensate. A better supply fixes it; no software change will.
 
 **The dashboard's name stops resolving after a reboot.** The hosts entry was only in `/etc/hosts`.
-Re-run `bin/pi setup`, which also writes it to cloud-init's template.
+Re-run `just pi setup`, which also writes it to cloud-init's template.
 
 **Chromium doesn't start after login.**
 
@@ -181,12 +181,12 @@ Re-run `bin/pi setup`, which also writes it to cloud-init's template.
 ssh pi 'cat ~/.config/autostart/kiosk.desktop; cat ~/.config/dashboard-kiosk.env; tail -20 ~/.xsession-errors'
 ```
 
-A missing `dashboard-kiosk.env` means setup hasn't run since the kiosk files changed: run `bin/pi setup`.
+A missing `dashboard-kiosk.env` means setup hasn't run since the kiosk files changed: run `just pi setup`.
 
 **The screen goes black after a while.** If it's inside `KIOSK_SLEEP_WHEN`, that's display power doing
-its job: touch it. Otherwise blanking got switched back on, and `bin/pi setup` turns it off again.
+its job: touch it. Otherwise blanking got switched back on, and `just pi setup` turns it off again.
 
-**`bin/pi` can't connect, but the Pi is up.** `.local` name lookups can come and go. Use the Pi's IP in
+**`just pi` can't connect, but the Pi is up.** `.local` name lookups can come and go. Use the Pi's IP in
 your ssh config's `HostName`.
 
 ## What setup doesn't manage

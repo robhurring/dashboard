@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-usage() { echo "usage: bin/logs [staging|prod]    tail the deployed app's logs (LOG_LINES lines first, default 100)"; }
+usage() { echo "usage: just logs [staging|prod]    tail the deployed app's logs (LOG_LINES lines first, default 100)"; }
 case "${1:-staging}" in
   -h|--help) usage; exit 0 ;;
   staging) remote="${DOKKU_STAGING_REMOTE:-dokku-next}" ;;

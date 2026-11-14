@@ -1,7 +1,7 @@
 /*
  * The widget gallery: every built-in widget, several ways each. Each example is a widget tree (what a
  * module's view returns) plus the page it's shown on; its Lua is generated from the tree, so the docs,
- * the images and the code can't disagree. bin/screenshots photographs them and writes docs/widgets.md
+ * the images and the code can't disagree. `just screenshots` photographs them and writes docs/widgets.md
  * from this file.
  */
 import type { WidgetNode } from "../../src/data/reduce";
@@ -88,7 +88,7 @@ const releaseNotes = [
   "| worker | ~~down~~ up |",
   "",
   "```sh",
-  "bin/deploy prod",
+  "just deploy prod",
   "```",
 ].join("\n");
 const kitchenNotes = [

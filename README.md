@@ -24,11 +24,12 @@ Swipe (or use the arrow keys) to change pages. After five minutes it drifts back
 
 ## Try it
 
-You need Rust, Node 22+ and Docker (for a local Redis).
+You need Rust, Node 22+, Docker (for a local Redis) and [just](https://just.systems)
+(`brew install just`).
 
 ```sh
-bin/setup                      # dependencies, dev tools, .env, Redis
-bin/dev                        # server on :4000, UI on :5173, both reload on save
+just setup                     # dependencies, dev tools, .env, Redis
+just dev                       # server on :4000, UI on :5173, both reload on save
 open "http://localhost:5173/?demo"
 ```
 
@@ -127,13 +128,13 @@ whatever is sending to it (a cron job, n8n, an AI agent) can discover the contra
 
 ## Running it
 
-`bin/build --docker` builds a single image with the server, the built UI and the modules (plus
+`just build-docker` builds a single image with the server, the built UI and the modules (plus
 anything in `local/`). It needs a Redis (`REDIS_URL`) and listens on `$PORT`; that's all the app
 asks of where it runs. Every open screen reloads itself when a new build ships.
 
 Two guides cover a complete setup:
 
-- [Deploying with Dokku](docs/deploy/dokku.md): `bin/deploy` pushes to a Dokku host, staging first.
+- [Deploying with Dokku](docs/deploy/dokku.md): `just deploy` pushes to a Dokku host, staging first.
 - [Raspberry Pi kiosk](docs/pi.md): a Pi with a touch display that boots straight into the dashboard.
 
 ## Extending
@@ -149,9 +150,9 @@ Modules, themes and widgets are found in folders, and the repo's own are just th
 | `DEFAULT_THEME` | `home` | the theme that opens without `?theme=` |
 
 They're searched like `$PATH`: the first folder with a name wins, so a module in
-`local/modules/weather` replaces the stock one. `local/` is gitignored: `bin/setup` starts it from
+`local/modules/weather` replaces the stock one. `local/` is gitignored: `just setup` starts it from
 `local.example/`, or clones your private repo there when `LOCAL_REPO` is set. Your own modules,
-layout and `application.lua` stay private while `bin/deploy` still ships them. The details are in
+layout and `application.lua` stay private while `just deploy` still ships them. The details are in
 [docs/extending.md](docs/extending.md).
 
 ## Docs
@@ -160,23 +161,30 @@ layout and `application.lua` stay private while `bin/deploy` still ships them. T
 - [Writing a module](docs/modules.md): state, views, custom components, commands and hooks
 - [Widgets](docs/widgets.md): every built-in widget, with pictures and options
 - [Themes and layout](docs/themes.md): pages, rows, columns and `<Slot>` props
-- [Hooks](docs/hooks.md): pushing data in, auth options, `bin/hook`
+- [Hooks](docs/hooks.md): pushing data in, auth options, `just hook`
 - [Raspberry Pi kiosk](docs/pi.md): setting up a Pi and a touch display from scratch to show the dashboard
 - [Deploying with Dokku](docs/deploy/dokku.md)
 
 ## Development
 
-| Script | Does |
+| Command | Does |
 |---|---|
-| `bin/setup` | installs dependencies and dev tools, creates `.env`, starts Redis |
-| `bin/dev` | runs everything with live reload (`-o` opens the browser once it's up) |
-| `bin/test` | Rust and frontend tests |
-| `bin/build` | release build (`--docker` for the image) |
-| `bin/run` | runs the release build locally |
-| `bin/deploy` | pushes to Dokku (staging by default) |
-| `bin/hook` | lists, describes and posts to hooks |
-| `bin/screenshots` | regenerates the images in this README from demo mode |
-| `bin/pi` | sets up and updates the kiosk Pi over ssh |
+| `just setup` | installs dependencies and dev tools, creates `.env`, starts Redis |
+| `just dev` | runs everything with live reload (`-o` opens the browser once it's up) |
+| `just test` | Rust and frontend tests |
+| `just build` | release build |
+| `just build-docker` | builds the Docker image |
+| `just run` | runs the release build locally |
+| `just run-docker` | runs the Docker image locally |
+| `just deploy` | pushes to Dokku (staging by default; `just deploy prod` for production) |
+| `just logs` | tails the deployed app's logs (staging by default) |
+| `just hook` | lists, describes and posts to hooks |
+| `just screenshots` | regenerates the images in this README from demo mode |
+| `just pi` | sets up and updates the kiosk Pi over ssh |
+
+Bare `just` lists every recipe. `just build` keeps `target/` under 6 GB: over that it deletes the debug
+tree, then the release tree, before cargo runs. `DASHBOARD_TARGET_CAP=10 just build` sets another size
+in gigabytes; `0` is no cap.
 
 `?theme=<name>` picks a theme and `?debug=1` logs every websocket message to the console.
 

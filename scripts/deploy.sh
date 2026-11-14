@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 usage() {
   cat <<USAGE
-usage: bin/deploy [staging|prod]    deploy the current commit to Dokku (default: staging)
+usage: just deploy [staging|prod]    deploy the current commit to Dokku (default: staging)
 
 Private extensions ship too, without ever entering this repo's history: the commit pushed to Dokku is
 built off to the side from HEAD plus every extension folder (MODULES_DIR, THEMES_DIR, WIDGETS_DIR beyond
@@ -78,7 +78,7 @@ rev=$(git rev-parse --short HEAD)
   git init -q
   git add -A
   git add -f local   # the repo ignores local/; this commit is the one place it belongs
-  git -c user.name="bin/deploy" -c user.email="deploy@localhost" commit -q -m "deploy $rev with extensions"
+  git -c user.name="just deploy" -c user.email="deploy@localhost" commit -q -m "deploy $rev with extensions"
   if [[ -n "${DEPLOY_DRY_RUN:-}" ]]; then
     echo "dry run: would push $(git rev-parse --short HEAD) to $url; files under local/:"
     git ls-files local | sed 's/^/  /'

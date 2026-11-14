@@ -13,7 +13,7 @@ PI_HOST="${PI_HOST:-}"
 PI_DIR="${PI_DIR:-dashboard-pi}"
 usage() {
   cat <<USAGE
-usage: bin/pi <command>    manage the kiosk Pi over ssh (PI_HOST=${PI_HOST:-unset})
+usage: just pi <command>    manage the kiosk Pi over ssh (PI_HOST=${PI_HOST:-unset})
   setup     copy pi/ to the Pi and run its idempotent setup.sh
   push      copy the kiosk files and settings to the Pi
   pull      copy the live kiosk files back into pi/
@@ -49,7 +49,7 @@ case "${1:-}" in
     scp -q pi/labwc-rc.xml  "$PI_HOST:~/.config/labwc/rc.xml"
     ssh "$PI_HOST" "mkdir -p ~/$PI_DIR" && scp -q pi/setup.sh "$PI_HOST:~/$PI_DIR/"
     ssh "$PI_HOST" "chmod +x ~/kiosk.sh ~/display.sh && $(remote_env) bash ~/$PI_DIR/setup.sh settings"
-    echo "pushed. run 'bin/pi restart' to relaunch the kiosk." ;;
+    echo "pushed. run 'just pi restart' to relaunch the kiosk." ;;
   pull)
     scp -q "$PI_HOST:~/kiosk.sh"                        pi/kiosk.sh
     scp -q "$PI_HOST:~/display.sh"                      pi/display.sh

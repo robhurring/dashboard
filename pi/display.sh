@@ -10,7 +10,7 @@
 #   display.sh loop             re-applies every minute, so ranges start and end on time
 #   display.sh desired <reached> "<min hour day month weekday>"   prints bright, dim or off (for tests)
 #
-# Settings come from ~/.config/dashboard-kiosk.env (written by bin/pi from your .env). Ranges are cron
+# Settings come from ~/.config/dashboard-kiosk.env (written by `just pi` from your .env). Ranges are cron
 # expressions (minute hour day-of-month month day-of-week; * , - / supported, 0 or 7 = Sunday);
 # separate several with ";".
 set -euo pipefail

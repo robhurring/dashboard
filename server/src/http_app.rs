@@ -58,7 +58,7 @@ async fn shell_html(index: std::path::PathBuf, metas: Vec<(&'static str, String)
             }
             axum::response::Html(html).into_response()
         }
-        Err(_) => (axum::http::StatusCode::NOT_FOUND, "the web build is missing: run bin/build").into_response(),
+        Err(_) => (axum::http::StatusCode::NOT_FOUND, "the web build is missing: run `just build`").into_response(),
     }
 }
 

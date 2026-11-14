@@ -1,2 +1,2 @@
-server: bin/dev-server
+server: scripts/dev-server.sh
 web: cd web && PATH="${DASHBOARD_NODE_DIR:-/usr/bin}:$PATH" npm run dev -- --clearScreen false
