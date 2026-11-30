@@ -173,6 +173,7 @@ layout and `application.lua` stay private while `just deploy` still ships them. 
 | `just dev` | runs everything with live reload (`-o` opens the browser once it's up) |
 | `just test` | Rust and frontend tests |
 | `just build` | release build |
+| `just clean` | deletes `target/` to free disk space |
 | `just build-docker` | builds the Docker image |
 | `just run` | runs the release build locally |
 | `just run-docker` | runs the Docker image locally |

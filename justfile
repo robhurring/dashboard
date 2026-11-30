@@ -131,6 +131,16 @@ build:
     cargo build --release -p dashboard
     @echo "built target/release/dashboard and web/dist"
 
+# The next build, dev or test run compiles everything again from scratch (a few minutes).
+# Delete target/ (every Rust build tree) and report the space freed
+clean:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ -d target ]] || { echo "target/ is already gone"; exit 0; }
+    size="$(du -sh target | cut -f1 | tr -d ' ')"
+    rm -rf target
+    echo "removed target/ ($size freed)"
+
 # Build the Docker image (dashboard:local)
 build-docker:
     docker build -t dashboard:local .
