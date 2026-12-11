@@ -1,0 +1,13 @@
+{
+  "main": {
+    "template": "<Column><Title text={data.title} sub=\"Three cities, one glance\" /><Row size=\"40%\"><Panel><Clock {...data.cities.newYork} /></Panel><Panel><Clock {...data.cities.london} /></Panel><Panel><Clock {...data.cities.tokyo} /></Panel></Row></Column>",
+    "data": {
+      "title": "World clocks",
+      "cities": {
+        "newYork": { "label": "New York", "tz": "America/New_York", "seconds": true, "style": "flip" },
+        "london": { "label": "London", "tz": "Europe/London", "seconds": true, "style": "analog" },
+        "tokyo": { "label": "Tokyo", "tz": "Asia/Tokyo", "seconds": true, "date": true }
+      }
+    }
+  }
+}

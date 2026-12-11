@@ -1,0 +1,16 @@
+.timer-flash {
+  animation: timer-flash 1.5s ease-out both;
+}
+
+@keyframes timer-flash {
+  0%, 40% { opacity: 0.33; }
+  22%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-flash { animation-name: timer-highlight; }
+  @keyframes timer-highlight {
+    from { opacity: 0.25; }
+    to { opacity: 0; }
+  }
+}

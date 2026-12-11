@@ -1,0 +1,9 @@
+{
+  "main": {
+    "template": "<Column><Title text={data.title} sub=\"Starts automatically. Flashes at 10s, 5s, and zero.\" /><Panel><Timer {...data.countdown} /></Panel></Column>",
+    "data": {
+      "title": "Timer and alarm",
+      "countdown": { "label": "Quick timer", "duration": 15, "flash_at": [10, 5, 0], "sound": true, "autostart": true }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import type { InstanceInfo } from "../protocol/InstanceInfo";
 import type { ServerMsg } from "../protocol/ServerMsg";
 import type { Status } from "../protocol/Status";
 import type { JsonValue } from "../serde_json/JsonValue";
+import { screenExample, screenExamples } from "./screenExamples";
 
 export function isDemo(search = location.search): boolean {
   return new URLSearchParams(search).has("demo");
@@ -123,6 +124,11 @@ function snapshots(echo: EchoState = { messages: [], pings: 0 }): Record<string,
     echo: {
       info: { module: "echo", kind: "state", component: "Echo", title: "Echo", icon: "message-square", push_only: false },
       config: { keep: 5 }, state: echo as unknown as JsonValue,
+    },
+    screen: {
+      info: { module: "screen", kind: "state", component: "Screen", title: "Pushed screen", icon: "panels-top-left", push_only: true },
+      config: {}, pushed: true,
+      state: { sections: screenExamples[screenExample()] },
     },
     "redis:memory": {
       info: { module: "redis", kind: "view", component: null, title: "Redis {{state.version}}", icon: "redis", push_only: false },

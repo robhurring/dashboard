@@ -97,6 +97,16 @@ indicator instead of a scrollbar, and a fade at the bottom while there's more be
 Slots declare their instance to the server while they're mounted; nothing else needs to know
 about them. `application.lua` is only for instances that must run with no screen open.
 
+For a timer with a five-minute preset, use `<Slot module="timer" duration={300} flash_at={[60, 10, 0]} />`.
+The viewer can start, pause, and resume it. Pass `autostart` to begin as soon as it mounts, or
+`sound={false}` for a silent timer. Lua views can use `ui.timer` with the same props.
+
+## Pushed layout regions
+
+Use `<Screen name="main" size={3} />` and `<Screen name="sidebar" />` inside a `<Row>` to reserve
+two regions in a static theme. Structure and size belong to the theme; the [screen hook](hooks.md#pushed-screens)
+supplies each region's nested components and data.
+
 ## Tokens
 
 `tokens.css` sets the theme's palette as CSS variables: `--t-canvas`, `--t-panel`, `--t-ink`,

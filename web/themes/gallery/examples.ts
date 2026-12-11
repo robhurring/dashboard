@@ -19,6 +19,7 @@ export const PAGES = [
   { id: "buttons", title: "Buttons and media" },
   { id: "time", title: "Time and groups" },
   { id: "countdowns", title: "Countdowns and agendas" },
+  { id: "games", title: "Games" },
 ] as const;
 export type PageId = (typeof PAGES)[number]["id"];
 
@@ -197,12 +198,14 @@ export const EXAMPLES: Example[] = [
   { name: "clock", page: "time", node: w("clock", { tz: "Europe/London", label: "London", date: "ddd, MMM D" }) },
   { name: "clock", variant: "Analog", page: "time", node: w("clock", { tz: "Asia/Tokyo", label: "Tokyo", style: "analog" }), rows: 2 },
   { name: "clock", variant: "Seconds and 12-hour time", page: "time", node: w("clock", { tz: "America/Los_Angeles", label: "Los Angeles", seconds: true, format: "h:mm:ss a" }) },
+  { name: "clock", variant: "Flip digits", page: "time", node: w("clock", { tz: "America/New_York", label: "New York", seconds: true, style: "flip" }) },
   { name: "group", page: "time", node: w("group", { direction: "column", gap: 3 }, [
     w("group", { direction: "row", gap: 6 }, [w("stat", { value: "1.12", label: "Load", icon: "activity" }), w("stat", { value: "23d", label: "Uptime", icon: "timer" })]),
     w("line", { points: cpu, unit: "%", min: 0, max: 100 }),
   ]) },
 
   // Countdowns and agendas (times are relative to when the page loads, so they always count down)
+  { name: "timer", page: "countdowns", node: w("timer", { label: "Quick timer", duration: 15, flash_at: [10, 5, 0] }), rows: 2 },
   { name: "countdown", page: "countdowns", node: w("countdown", { at: SOON + 10 * 60, label: "Standup", icon: "users", sub: "Zoom" }),
     lua: `ui.countdown { at = "2026-10-19T17:00:00-04:00", label = "Standup", icon = "users", sub = "Zoom" }` },
   { name: "countdown", variant: "Happening now", page: "countdowns", node: w("countdown", { at: SOON - 5 * 60, end: SOON + 25 * 60, label: "Design review", icon: "presentation" }),
@@ -218,6 +221,7 @@ export const EXAMPLES: Example[] = [
     { title: "Deploy window", at: SOON + 300 * 60 },
   ] }), rows: 3,
     lua: `ui.agenda { events = state.events, count = 4 }  -- { title, at, end?, icon?, sub? }, any order` },
+  { name: "plinko", page: "games", node: w("plinko"), size: "large" },
 ];
 
 // What each widget is and its options, shown with its first example.
@@ -587,8 +591,22 @@ export const META: Record<string, { summary: string; options: [string, string][]
       ["empty", "what to say when nothing is coming up"]
     ]
   },
+  "timer": {
+    "summary": "A local countdown with a configured duration, start and pause, timed flashes, and an optional finish chime.",
+    "options": [
+      ["label", "timer caption"],
+      ["duration", "initial duration in seconds (default 300)"],
+      ["autostart", "start without pressing the button (default false)"],
+      ["flash_at", "seconds remaining at which to flash (default 60, 10, 0); an empty list turns off flashes"],
+      ["sound", "play a chime at zero (default true)"]
+    ]
+  },
+  "plinko": {
+    "summary": "A playable Canvas board. Aim across the top and click or tap to drop, or use the arrow keys and Enter. It fills its panel and takes no props.",
+    "options": []
+  },
   "clock": {
-    "summary": "A clock that ticks in the browser, digital or analog, in any time zone.",
+    "summary": "A clock that ticks in the browser, with digital, analog or flip digits, in any time zone.",
     "options": [
       [
         "tz",
@@ -600,7 +618,7 @@ export const META: Record<string, { summary: string; options: [string, string][]
       ],
       [
         "style",
-        "`digital` or `analog`"
+        "`digital`, `analog` or `flip`"
       ],
       [
         "seconds",

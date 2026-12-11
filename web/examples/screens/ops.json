@@ -1,0 +1,17 @@
+{
+  "main": {
+    "template": "<Column><Title text={data.title} sub={data.summary} /><Row><Panel><Stat {...data.queue} /></Panel><Panel><Progress {...data.rollout} /></Panel><Panel><Badge {...data.health} /></Panel></Row><Row size={2}><Panel><Title text=\"Requests per minute\" size=\"small\" /><Line {...data.traffic} /></Panel></Row></Column>",
+    "data": {
+      "title": "Release room",
+      "summary": "Release 4.2 is rolling out. The canary is healthy.",
+      "queue": { "label": "Jobs queued", "value": 12, "icon": "layers" },
+      "rollout": { "label": "Rollout", "value": 72, "text": "72%" },
+      "health": { "text": "Canary healthy", "tone": "good" },
+      "traffic": { "points": [35, 45, 41, 51, 49, 54, 60, 53, 62, 66], "unit": " rpm" }
+    }
+  },
+  "sidebar": {
+    "template": "<Panel><Markdown text={data.handoff} /></Panel>",
+    "data": { "handoff": "## Handoff\n\n- [x] Smoke tests passed\n- [ ] Finish rolling out to all regions" }
+  }
+}

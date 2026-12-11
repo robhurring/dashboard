@@ -1,0 +1,63 @@
+.flip-clock-frame {
+  container-type: size;
+  min-height: calc(2.5em + var(--flip-captions) * 1.5em);
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.flip-clock {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 0.09em;
+  font-size: 1.6em;
+  font-size: min(calc(94cqw / var(--flip-width)), calc((94cqh - var(--flip-captions) * 1.6rem) / 1.35));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.26;
+  white-space: nowrap;
+}
+
+.flip-clock-separator {
+  width: 0.33em;
+}
+
+.flip-clock-caption {
+  max-width: 94%;
+  margin-top: 0.25em;
+  overflow: hidden;
+  color: var(--t-ink-muted);
+  font-size: clamp(0.75rem, 4cqw, 1.2rem);
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flip-clock-digit {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  perspective: 4em;
+  width: 0.76em;
+  border-radius: 0.17em;
+  background: color-mix(in srgb, var(--t-ink) 10%, var(--t-panel));
+}
+
+.flip-clock-digit::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  inset-inline: 0;
+  border-top: 1px solid color-mix(in srgb, var(--t-canvas) 65%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flip-clock-digit > span { animation: clock-flip 260ms ease-out; }
+
+  @keyframes clock-flip {
+    from { transform: rotateX(-85deg); }
+    to { transform: rotateX(0); }
+  }
+}
