@@ -54,8 +54,8 @@ Access service-token headers when `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SE
 
 ## Push panels: `stats` and `upcoming`
 
-Two shipped modules exist only to be pushed to: `stats` (numbers) and `upcoming` (a schedule). Each
-instance is one panel, and its hook is `POST /hooks/<instance>/push`: `<Slot module="stats"
+`stats` (numbers) and `upcoming` (a schedule) are push-only modules. Each instance is one panel,
+and its hook is `POST /hooks/<instance>/push`: `<Slot module="stats"
 instance="work" />` takes pushes at `/hooks/stats:work/push`. A bare `<Slot module="stats" />` works
 too, at `/hooks/stats/push`. Declare the instance in `application.lua` (`{ id = "stats:work" }`) so
 pushes land even while no screen shows it.
@@ -146,3 +146,75 @@ The dashboard shows what it's sent, so a sender on another network (a work lapto
 glances, not content: counts under labels of its own choosing, and meetings as times with a generic
 title (`Meeting`, `1:1`, `External`, `Focus`) rather than subjects, attendees or links. The relay and
 the hooks keep no request bodies in their logs.
+
+## Pushed screens
+
+The static theme makes room for named `<Screen>` regions and decides where they go and how big they
+are. Here, the main region gets three times the width of the sidebar:
+
+```tsx
+<Page id="ops" title="Operations">
+  <Row>
+    <Screen name="main" size={3} />
+    <Screen name="sidebar" />
+  </Row>
+</Page>
+```
+
+Send a nested layout and data for either or both regions to `POST /hooks/screen/push`:
+
+```json
+{
+  "main": {
+    "template": "<Row><Panel><Stat {...data.unread} /></Panel><Panel><Progress {...data.build} /></Panel></Row>",
+    "data": {
+      "unread": { "label": "Unread", "value": 12, "icon": "inbox" },
+      "build": { "label": "Build", "value": 72, "text": "72%" }
+    }
+  },
+  "sidebar": {
+    "template": "<Panel><Timer {...data.timer} /></Panel>",
+    "data": { "timer": { "label": "Tea", "duration": 180, "flash_at": [60, 10, 0] } }
+  }
+}
+```
+
+- An update changes only the regions it names. Send `{ "main": { "data": { … } } }` to replace one
+  region's data without changing its template. To clear a region, push an empty template and `{}`
+  for its data. Top-level `{ "template": "…", "data": { … } }` is shorthand for updating `main`.
+- Layouts use the existing `Row`, `Column`, `Grid`, `Flow`, `Tile`, `Tabs`, and `Tab` components.
+  `Panel` adds a card around its children and accepts `size`, `area`, and `padded`. Widget tags
+  accept [widget props](widgets.md): `Agenda`, `Badge`, `Bar`, `Clock`, `Countdown`, `Donut`, `Gauge`,
+  `Icon`, `Line`, `List`, `Markdown`, `Plinko`, `Progress`, `Stat`, `Ticker`, `Timer`, and `Title`.
+- Props accept JSON literals, `text={data.heading}`, and object spreads like `{...data.timer}`.
+  Layout strings don't run JavaScript. For Markdown content, use `<Markdown text={data.notes} />`.
+- To let a nested layout place a live module, declare it in the theme:
+  `<Screen slots={{ weather: { module: "weather", zip: "10001" } }} />`. The API layout can then use
+  `<Slot name="weather" />`; the static theme owns that module and its config.
+- For a separate feed, set `<Screen instance="work" />` and push to `/hooks/screen:work/push`.
+  Add `{ id = "screen:work" }` to `application.lua` to accept pushes before anyone opens it.
+
+### Examples to try
+
+Run `just dev`, then pick a demo or push its JSON file to the live screen:
+
+| Demo | JSON payload |
+|---|---|
+| [Break room arcade](http://localhost:5173/?demo&theme=screen&example=arcade) — playable Plinko | [arcade.json](../web/examples/screens/arcade.json) |
+| [Release room](http://localhost:5173/?demo&theme=screen&example=ops) — metrics, a chart, and a checklist | [ops.json](../web/examples/screens/ops.json) |
+| [World clocks](http://localhost:5173/?demo&theme=screen&example=clocks) — flip, analog, and digital clocks | [clocks.json](../web/examples/screens/clocks.json) |
+| [Timer and alarm](http://localhost:5173/?demo&theme=screen&example=timer) — a 15-second timer with three flash points | [timer.json](../web/examples/screens/timer.json) |
+
+```sh
+just hook screen/push - < web/examples/screens/ops.json
+```
+
+The release payload fills both `main` and `sidebar` at [`/?theme=screen&layout=split`](http://localhost:5173/?theme=screen&layout=split).
+The other JSON examples fill `main` at [`/?theme=screen`](http://localhost:5173/?theme=screen).
+
+`timer` takes `duration` (initial seconds), `flash_at` (seconds **remaining** at which to flash),
+`label`, `autostart` (off by default), and `sound` (the finish chime, on by default). For example, `"flash_at": [60, 10, 0]`
+flashes at a minute, ten seconds, and zero as the countdown crosses those points. Use `[]` to turn
+flashes off. The payload sets the duration; the viewer can start, pause, and resume. With
+`"autostart": true`, the timer starts when it mounts or when its configured duration changes.
+An automatic start still flashes, but the finish chime needs an interaction with the timer first.

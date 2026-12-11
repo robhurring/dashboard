@@ -1,0 +1,9 @@
+{
+  "main": {
+    "template": "<Column gap={5}><Title text={data.title} sub={data.help} /><Panel padded={false}><Plinko /></Panel></Column>",
+    "data": {
+      "title": "Break room arcade",
+      "help": "Aim across the top, then click or tap to drop. Or use the arrow keys to aim and Enter to drop."
+    }
+  }
+}

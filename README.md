@@ -40,6 +40,7 @@ above are taken from. Drop `?demo` and add keys to `.env` to see your own data.
 |---|---|
 | [`/?demo`](http://localhost:5173/?demo) | the default theme on demo data |
 | [`/?demo&theme=gallery`](http://localhost:5173/?demo&theme=gallery) | every built-in widget and its variants, a page per group (also in [docs/widgets.md](docs/widgets.md)) |
+| [`/?demo&theme=screen`](http://localhost:5173/?demo&theme=screen) | pushed layouts: playable Plinko, a release board, world clocks, and a timer with an alarm |
 
 ## How it works
 
@@ -111,6 +112,9 @@ curl -X POST http://localhost:4000/hooks/echo/say \
 
 Every hook publishes its schema and an example at `GET /hooks`, plus an OpenAPI document, so
 whatever is sending to it (a cron job, n8n, an AI agent) can discover the contract on its own.
+
+The [`screen` hook](docs/hooks.md#pushed-screens) fills named `<Screen>` regions with nested layouts
+and data. Open `/?theme=screen` to see it update live.
 
 ## What's included
 

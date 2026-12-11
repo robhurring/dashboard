@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import "./clock.css";
 
-export type ClockStyle = "digital" | "analog";
+export type ClockStyle = "digital" | "analog" | "flip";
 type Props = {
   tz?: string;
   label?: string;
@@ -85,6 +86,20 @@ function Analog({ now, tz, seconds, title }: { now: Date; tz?: string; seconds: 
   );
 }
 
+function Flip({ time }: { time: string }) {
+  const glyphs = Array.from(time);
+  const width = glyphs.reduce((sum, glyph) => sum + (/\d/.test(glyph) ? 0.85 : /[:. ]/.test(glyph) ? 0.42 : 1.12), 0);
+  return (
+    <span className="flip-clock" role="img" aria-label={time} style={{ "--flip-width": Math.max(1, width) } as CSSProperties}>
+      {glyphs.map((glyph, i) => /\d/.test(glyph) ? (
+        <span className="flip-clock-digit" key={i} aria-hidden="true">
+          <span key={glyph}>{glyph}</span>
+        </span>
+      ) : <span key={i} aria-hidden="true" className={/[:. ]/.test(glyph) ? "flip-clock-separator" : undefined}>{glyph === " " ? "\u00a0" : glyph}</span>)}
+    </span>
+  );
+}
+
 /** Ticks once a second in the browser; no server traffic. */
 export function Clock({ tz, label, seconds = false, style = "digital", format, date }: Props) {
   const [now, setNow] = useState(() => new Date());
@@ -95,11 +110,14 @@ export function Clock({ tz, label, seconds = false, style = "digital", format, d
   const timeFormat = format || (seconds ? "HH:mm:ss" : "HH:mm");
   const time = formatTime(now, tz, timeFormat);
   const dateLine = date ? formatTime(now, tz, typeof date === "string" ? date : DEFAULT_DATE) : null;
+  const flip = style === "flip";
   return (
-    <div className="flex h-full min-h-0 flex-col items-center justify-center text-center">
-      {style === "analog" ? <Analog now={now} tz={tz} seconds={seconds} title={time} /> : <span className="type-hero">{time}</span>}
-      {dateLine && <span className="type-row mt-3">{dateLine}</span>}
-      {label && <span className="type-sub mt-1">{label}</span>}
+    <div className={`flex h-full flex-col items-center justify-center text-center ${flip ? "flip-clock-frame" : "min-h-0"}`}
+      style={flip ? { "--flip-captions": Number(!!dateLine) + Number(!!label) } as CSSProperties : undefined}>
+      {style === "analog" ? <Analog now={now} tz={tz} seconds={seconds} title={time} />
+        : style === "flip" ? <Flip time={time} /> : <span className="type-hero">{time}</span>}
+      {dateLine && <span className={flip ? "flip-clock-caption" : "type-row mt-3"}>{dateLine}</span>}
+      {label && <span className={flip ? "flip-clock-caption" : "type-sub mt-1"}>{label}</span>}
     </div>
   );
 }

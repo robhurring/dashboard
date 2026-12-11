@@ -8,7 +8,7 @@ return {
     tz = "America/New_York",
     label = "",
     seconds = false,
-    style = "digital",   -- or "analog"
+    style = "digital",   -- or "analog" or "flip"
     format = "",         -- time tokens, e.g. "h:mm a"; empty = "HH:mm" (plus ":ss" with seconds)
     date = false,        -- true for "ddd, MMM D", or a format like "dddd, MMMM D"
   },
