@@ -8,7 +8,7 @@ its own React component instead: see [modules.md](modules.md).
 
 Open the dashboard with `?demo&theme=gallery` to see every widget live, a page per group.
 
-Widgets: [stat](#uistat) · [gauge](#uigauge) · [progress](#uiprogress) · [ticker](#uiticker) · [line](#uiline) · [bar](#uibar) · [donut](#uidonut) · [text](#uitext) · [markdown](#uimarkdown) · [toggle](#uitoggle) · [slider](#uislider) · [choice](#uichoice) · [button](#uibutton) · [image](#uiimage) · [audio](#uiaudio) · [title](#uititle) · [list](#uilist) · [badge](#uibadge) · [icon](#uiicon) · [clock](#uiclock) · [group](#uigroup) · [countdown](#uicountdown) · [agenda](#uiagenda)
+Widgets: [stat](#uistat) · [gauge](#uigauge) · [face](#uiface) · [progress](#uiprogress) · [ticker](#uiticker) · [line](#uiline) · [bar](#uibar) · [donut](#uidonut) · [table](#uitable) · [text](#uitext) · [markdown](#uimarkdown) · [toggle](#uitoggle) · [slider](#uislider) · [choice](#uichoice) · [button](#uibutton) · [image](#uiimage) · [audio](#uiaudio) · [title](#uititle) · [list](#uilist) · [badge](#uibadge) · [icon](#uiicon) · [clock](#uiclock) · [group](#uigroup) · [timer](#uitimer) · [countdown](#uicountdown) · [agenda](#uiagenda)
 
 ## ui.stat
 
@@ -118,6 +118,49 @@ ui.group {
   gap = 4,
   ui.gauge { value = 64, unit = "%", label = "Humidity" },
   ui.gauge { value = 12, max = 20, unit = " mph", label = "Wind" },
+}
+```
+
+## ui.face
+
+A little agent face that can look pleased, puzzled or alarmed, with a line under it. Push it a script and it plays the steps in order.
+
+<img src="images/widgets/face.png" alt="ui.face" width="300">
+
+```lua
+ui.face { mood = "happy", say = "All green", label = "Work agent" }
+```
+
+| Option | |
+|---|---|
+| `mood` | `idle`, `happy`, `wink`, `thinking`, `alert` or `sleepy` |
+| `say`, `label` | a line under the face, and whose face it is |
+| `tone` | its color (default the accent; `alert` turns yellow by itself) |
+| `attention` | bob and light the antenna until someone looks |
+| `script`, `loop` | `{ mood, say, hold }` steps, each held for `hold` seconds (default 2.5); `loop` starts over at the end |
+
+### Asking for attention
+
+<img src="images/widgets/face-asking-for-attention.png" alt="ui.face: Asking for attention" width="300">
+
+```lua
+ui.face {
+  mood = "alert",
+  say = "Prod errors are climbing",
+  label = "Work agent",
+  attention = true,
+}
+```
+
+### A script it plays
+
+<img src="images/widgets/face-a-script-it-plays.png" alt="ui.face: A script it plays" width="300">
+
+```lua
+ui.face {
+  loop = true,
+  label = "Work agent",
+  script = { { mood = "thinking", say = "Checking the build", hold = 3 }, { mood = "wink", say = "Shipped it", hold = 3 } },
 }
 ```
 
@@ -292,6 +335,41 @@ ui.donut {
   center = "$620",
   label = "October",
   items = { { label = "Groceries", value = 310 }, { label = "Dining", value = 140 }, { label = "Fuel", value = 90 }, { label = "Other", value = 80 } },
+}
+```
+
+## ui.table
+
+Rows of values under their column headings. Numeric columns line up on the right by themselves, and a column can draw each number as a bar behind its value.
+
+<img src="images/widgets/table.png" alt="ui.table" width="300">
+
+```lua
+ui.table {
+  columns = { { key = "service", label = "Service" }, { key = "p99", label = "p99", unit = "ms" }, { key = "errors", label = "Errors", bar = true }, { key = "state", label = "" } },
+  rows = { { service = "api", p99 = 182, errors = 4, state = { text = "ok", tone = "good", badge = true } }, { service = "web", p99 = 94, errors = 0, state = { text = "ok", tone = "good", badge = true } }, { service = "worker", p99 = 410, errors = 23, state = { text = "degraded", tone = "warn", badge = true } } },
+}
+```
+
+| Option | |
+|---|---|
+| `columns` | `{ key, label, align, width, unit, tone }` per column, or a plain string for a heading that is also the field name |
+| `rows` | one object per row (keyed by column), or one array per row in column order; without `columns`, an object row's keys become the headings |
+| `(cells)` | a string or number, or `{ text, value, tone, badge, icon }` for a colored cell, a pill or an icon |
+| `bar`, `max` | on a column: fill each cell behind its number, out of `max` (default the column's largest) |
+| `compact`, `zebra` | tighter rows; shade every other row |
+| `empty` | what to show when there are no rows |
+
+### Rows as arrays, shaded
+
+<img src="images/widgets/table-rows-as-arrays-shaded.png" alt="ui.table: Rows as arrays, shaded" width="300">
+
+```lua
+ui.table {
+  compact = true,
+  zebra = true,
+  columns = { "Region", { label = "Pods", unit = "%", bar = true, max = 100 } },
+  rows = { { "us-east", 100 }, { "us-west", 82 }, { "eu-central", 46 }, { "ap-south", 12 } },
 }
 ```
 
@@ -736,6 +814,7 @@ ui.list {
 | Option | |
 |---|---|
 | `(children)` | `ui.row`s, as array entries or `children` |
+| `items` | `{ title, meta, badge }` rows, for callers that can't nest widgets (a pushed screen's `<List items={…} />`) |
 | `empty` | shown when there are no rows |
 | `row: title`, `meta`, `badge` | the row's text and a count |
 | `row: on_tap` | `cmd("name", args)`: runs that command when tapped |
@@ -798,7 +877,7 @@ ui.group {
 
 ## ui.clock
 
-A clock that ticks in the browser, digital or analog, in any time zone.
+A clock that ticks in the browser, with digital, analog or flip digits, in any time zone.
 
 <img src="images/widgets/clock.png" alt="ui.clock" width="300">
 
@@ -810,7 +889,7 @@ ui.clock { tz = "Europe/London", label = "London", date = "ddd, MMM D" }
 |---|---|
 | `tz` | an IANA time zone |
 | `label` | a caption |
-| `style` | `digital` or `analog` |
+| `style` | `digital`, `analog` or `flip` |
 | `seconds` | `true` to show seconds |
 | `format` | e.g. `h:mm a` |
 | `date` | `true`, or a format like `dddd, MMMM D` |
@@ -834,6 +913,14 @@ ui.clock {
   seconds = true,
   format = "h:mm:ss a",
 }
+```
+
+### Flip digits
+
+<img src="images/widgets/clock-flip-digits.png" alt="ui.clock: Flip digits" width="300">
+
+```lua
+ui.clock { tz = "America/New_York", label = "New York", seconds = true, style = "flip" }
 ```
 
 ## ui.group
@@ -866,6 +953,24 @@ ui.group {
 | `direction` | `column` (default) or `row` |
 | `gap` | space between children, in quarter-rem steps |
 | `(children)` | any widgets, as array entries or `children` |
+
+## ui.timer
+
+A local countdown with a configured duration, start and pause, timed flashes, and an optional finish chime.
+
+<img src="images/widgets/timer.png" alt="ui.timer" width="300">
+
+```lua
+ui.timer { label = "Quick timer", duration = 15, flash_at = { 10, 5, 0 } }
+```
+
+| Option | |
+|---|---|
+| `label` | timer caption |
+| `duration` | initial duration in seconds (default 300) |
+| `autostart` | start without pressing the button (default false) |
+| `flash_at` | seconds remaining at which to flash (default 60, 10, 0); an empty list turns off flashes |
+| `sound` | play a chime at zero (default true) |
 
 ## ui.countdown
 
