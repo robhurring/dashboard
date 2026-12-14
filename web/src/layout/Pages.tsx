@@ -64,9 +64,12 @@ export function Pages({ home, returnHomeAfter, children }: { home: string; retur
     (c): c is ReactElement<PageProps> => isValidElement(c) && typeof (c.props as PageProps).id === "string",
   );
   const ids = pages.map((p) => p.props.id);
-  // The page you were on survives a reload (a per-viewer convenience, so browser storage is right for it).
+  // `?page=` wins (a kiosk opens where its URL says), then the page you were on, which survives a
+  // reload (a per-viewer convenience, so browser storage is right for it).
   const [active, setActive] = useState(() => {
     try {
+      const asked = new URLSearchParams(location.search).get("page");
+      if (asked && ids.includes(asked)) return asked;
       const saved = localStorage.getItem(PAGE_KEY);
       return saved && ids.includes(saved) ? saved : home;
     } catch {

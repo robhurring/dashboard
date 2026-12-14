@@ -201,6 +201,21 @@ describe("Pages", () => {
     expect(again.container.querySelector('[data-page="a"]')).not.toHaveAttribute("aria-hidden", "true");
   });
 
+  test("?page= opens that page, over the remembered one; an unknown one is ignored", () => {
+    const search = (query: string) => window.history.replaceState({}, "", query || "/");
+    localStorage.setItem("dashboard.page", "b");
+    search("?page=c");
+    const { unmount } = render(three());
+    expectPage("C!", 2);
+    unmount();
+    // Unknown page: the remembered one still decides.
+    localStorage.setItem("dashboard.page", "b");
+    search("?page=nope");
+    render(three());
+    expectPage("B!", 1);
+    search("");
+  });
+
   test("slots on hidden pages declare themselves hidden, and a page change re-declares at once", () => {
     vi.useRealTimers();
     render(

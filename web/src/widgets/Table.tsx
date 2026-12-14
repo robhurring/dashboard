@@ -60,7 +60,8 @@ export function Table({ columns = [], rows = [], empty, compact = false, zebra =
     : Object.keys(rows[0] as Record<string, Cell>).map((key) => ({ key, label: key }));
   const cols = derived.map((column) =>
     typeof column === "string" ? { key: column, label: column } : { ...column, key: column.key ?? column.label },
-  );
+    // A bar needs room to read as one, so a bar column takes a width unless it was given one.
+  ).map((column) => ({ ...column, width: column.width ?? (column.bar ? "9em" : undefined) }));
   if (rows.length === 0 || cols.length === 0) return <p className="type-sub text-ink-muted">{empty ?? "Nothing here"}</p>;
 
   const cells = cols.map((_, i) => rows.map((row) => readCell(Array.isArray(row) ? row[i] : row[cols[i].key ?? ""])));
@@ -114,7 +115,7 @@ export function Table({ columns = [], rows = [], empty, compact = false, zebra =
 function Bar({ cell, max, tone, children }: { cell: { value?: number }; max: number; tone?: Tone; children: ReactNode }) {
   const pct = Math.min(100, Math.max(0, (Math.abs(cell.value ?? 0) / max) * 100));
   return (
-    <span className="relative flex items-center justify-end overflow-hidden rounded-[0.25em] px-[0.4em] py-[0.1em]">
+    <span className="relative flex w-full items-center justify-end overflow-hidden rounded-[0.25em] px-[0.4em] py-[0.1em]">
       <span aria-hidden="true" className="absolute inset-y-0 left-0 rounded-[0.25em] opacity-25 transition-[width] duration-700"
         style={{ width: `${pct}%`, background: gaugeColor(pct, { tone }) }} />
       <span className="relative">{children}</span>

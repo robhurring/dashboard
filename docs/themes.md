@@ -19,7 +19,7 @@ Pages sit side by side and move one at a time: swipe, use the arrow keys, or cli
 `returnHomeAfter` (`"30s"`, `"5m"`, `"1h"`), the screen goes back to `home` after that long without
 a touch; leave it out, or set it to `0`, to stay on whatever page was last shown. `RETURN_HOME_AFTER`
 in the environment overrides it for every screen the server serves, without editing the theme. The current
-page survives a reload.
+page survives a reload, and `?page=<id>` opens one directly, so a kiosk's URL can say where to start.
 
 A page that isn't showing keeps its data live (pushes still arrive) but stops its modules from
 polling. Showing it again fetches anything that went stale while it was away.
