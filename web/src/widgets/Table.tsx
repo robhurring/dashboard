@@ -74,7 +74,7 @@ export function Table({ columns = [], rows = [], empty, compact = false, zebra =
             <tr className="border-b border-white/10">
               {cols.map((column, i) => (
                 <th key={i} scope="col" style={{ width: column.width }}
-                  className={`type-label pb-[0.4em] font-normal ${ALIGN[column.align ?? (cells[i].every((cell) => cell.value !== undefined) ? "right" : "left")]}`}>
+                  className={`type-label px-[0.5em] pb-[0.4em] font-normal first:pl-0 last:pr-0 ${ALIGN[column.align ?? (cells[i].every((cell) => cell.value !== undefined) ? "right" : "left")]}`}>
                   {column.label ?? ""}
                 </th>
               ))}
