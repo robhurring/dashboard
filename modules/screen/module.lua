@@ -28,6 +28,7 @@ local schema = {
       Agenda = "events, count, tz, seconds, empty", Badge = "text, tone", Bar = "items, label, unit",
       Clock = "label, tz, style (digital, analog, flip), seconds, format, date",
       Countdown = "at, end, label, sub, style, seconds, tz", Donut = "items, center, label",
+      Face = "an agent face: mood (idle, happy, wink, thinking, alert, sleepy), say, label, tone, attention, script ({ mood, say, hold } steps), loop",
       Gauge = "value, max, label, unit, tone", Icon = "name, size", Line = "points, min, max, unit, height",
       List = "items, empty", Markdown = "text", Progress = "value, max, label, text, tone",
       Stat = "label, value, sub, icon",

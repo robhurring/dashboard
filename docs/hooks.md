@@ -200,8 +200,8 @@ Send a nested layout and data to `POST /instances/brief`:
   To clear both, send `{ "template": "", "data": {} }`.
 - Layouts use the existing `Row`, `Column`, `Grid`, `Flow`, `Tile`, `Tabs`, and `Tab` components.
   `Panel` adds a card around its children and accepts `size`, `area`, and `padded`. Widget tags
-  accept [widget props](widgets.md): `Agenda`, `Badge`, `Bar`, `Clock`, `Countdown`, `Donut`, `Gauge`,
-  `Icon`, `Line`, `List`, `Markdown`, `Progress`, `Stat`, `Table`, `Ticker`, `Timer`, and `Title`.
+  accept [widget props](widgets.md): `Agenda`, `Badge`, `Bar`, `Clock`, `Countdown`, `Donut`, `Face`,
+  `Gauge`, `Icon`, `Line`, `List`, `Markdown`, `Progress`, `Stat`, `Table`, `Ticker`, `Timer`, and `Title`.
   Widget tags take their content as props, not as nested tags: `<Table columns={…} rows={…} />`,
   `<List items={…} />`.
 - To expose a custom widget, import it in the theme and register it on the screen, for example

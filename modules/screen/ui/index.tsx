@@ -8,7 +8,7 @@ import { isRecord, parseTemplate, type Node } from "./template";
 
 const widgets = {
   Agenda: "agenda", Badge: "badge", Bar: "bar", Clock: "clock", Countdown: "countdown",
-  Donut: "donut", Gauge: "gauge", Icon: "icon", Line: "line", List: "list", Markdown: "markdown",
+  Donut: "donut", Face: "face", Gauge: "gauge", Icon: "icon", Line: "line", List: "list", Markdown: "markdown",
   Progress: "progress", Stat: "stat", Table: "table", Ticker: "ticker", Timer: "timer", Title: "title",
 } as const;
 const noCommand = async () => { throw new Error("Pushed widgets have no module commands"); };

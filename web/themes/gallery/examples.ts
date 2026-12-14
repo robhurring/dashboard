@@ -116,6 +116,12 @@ export const EXAMPLES: Example[] = [
   { name: "gauge", variant: "Past the red stop", page: "meters", node: w("gauge", { value: 96, unit: "%", label: "Disk", sub: "1.9 / 2 TB", icon: "hard-drive", stops: { "75": "yellow", "90": "red" }, big: true }), rows: 2 },
   { name: "gauge", variant: "A fixed tone", page: "meters", node: w("gauge", { value: 41, unit: "%", label: "Redis", icon: "redis", tone: "purple", big: true }), rows: 2 },
   { name: "gauge", variant: "Compact, in a row", page: "figures", node: w("group", { direction: "row", gap: 4 }, [w("gauge", { value: 64, unit: "%", label: "Humidity" }), w("gauge", { value: 12, max: 20, unit: " mph", label: "Wind" })]) },
+  { name: "face", page: "figures", node: w("face", { mood: "happy", say: "All green", label: "Work agent" }), rows: 2 },
+  { name: "face", variant: "Asking for attention", page: "figures", node: w("face", { mood: "alert", say: "Prod errors are climbing", label: "Work agent", attention: true }), rows: 2 },
+  { name: "face", variant: "A script it plays", page: "figures", node: w("face", { loop: true, label: "Work agent", script: [
+    { mood: "thinking", say: "Checking the build", hold: 3 },
+    { mood: "wink", say: "Shipped it", hold: 3 },
+  ] }), rows: 2 },
 
   // Trends
   { name: "progress", page: "meters", node: w("progress", { value: 9.96, max: 10, label: "Balance", text: "$9.96 left of $10.00", stops: DEPLETION }) },
@@ -291,6 +297,16 @@ export const META: Record<string, { summary: string; options: [string, string][]
         "big",
         "`true` to fill the whole panel; without it the gauge is a compact inline meter"
       ]
+    ]
+  },
+  "face": {
+    "summary": "A little agent face that can look pleased, puzzled or alarmed, with a line under it. Push it a script and it plays the steps in order.",
+    "options": [
+      ["mood", "`idle`, `happy`, `wink`, `thinking`, `alert` or `sleepy`"],
+      ["say, label", "a line under the face, and whose face it is"],
+      ["tone", "its color (default the accent; `alert` turns yellow by itself)"],
+      ["attention", "bob and light the antenna until someone looks"],
+      ["script, loop", "`{ mood, say, hold }` steps, each held for `hold` seconds (default 2.5); `loop` starts over at the end"]
     ]
   },
   "table": {

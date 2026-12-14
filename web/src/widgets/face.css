@@ -1,0 +1,32 @@
+@media (prefers-reduced-motion: no-preference) {
+  /* A blink every few seconds, so an idle face still looks awake. */
+  .face-blink {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: face-blink 5.4s ease-in-out infinite;
+  }
+
+  @keyframes face-blink {
+    0%, 93%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.1); }
+  }
+
+  .face-attention {
+    animation: face-attention 1.7s ease-in-out infinite;
+  }
+
+  @keyframes face-attention {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(-2%) rotate(-1.5deg); }
+    70% { transform: translateY(-2%) rotate(1.5deg); }
+  }
+
+  .face-glow {
+    animation: face-glow 1.7s ease-in-out infinite;
+  }
+
+  @keyframes face-glow {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 1; }
+  }
+}
