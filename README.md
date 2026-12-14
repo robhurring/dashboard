@@ -113,8 +113,8 @@ curl -X POST http://localhost:4000/hooks/echo/say \
 Every hook publishes its schema and an example at `GET /hooks`, plus an OpenAPI document, so
 whatever is sending to it (a cron job, n8n, an AI agent) can discover the contract on its own.
 
-The [`screen` hook](docs/hooks.md#pushed-screens) fills named `<Screen>` regions with nested layouts
-and data. Open `/?theme=screen` to see it update live.
+The [`screen` hook](docs/hooks.md#pushed-screens) fills a named `<Screen instance="…" />` with a nested layout and data.
+Open `/?theme=screen` to see it update live.
 
 ## What's included
 

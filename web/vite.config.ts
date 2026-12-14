@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => {
         "/ws": { target: `ws://${process.env.DASHBOARD_SERVER ?? "127.0.0.1:4000"}`, ws: true },
         "/healthz": `http://${process.env.DASHBOARD_SERVER ?? "127.0.0.1:4000"}`,
         "/hooks": `http://${process.env.DASHBOARD_SERVER ?? "127.0.0.1:4000"}`,
+        "/instances": `http://${process.env.DASHBOARD_SERVER ?? "127.0.0.1:4000"}`,
       },
     },
   };

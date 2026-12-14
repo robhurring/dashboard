@@ -103,9 +103,9 @@ The viewer can start, pause, and resume it. Pass `autostart` to begin as soon as
 
 ## Pushed layout regions
 
-Use `<Screen name="main" size={3} />` and `<Screen name="sidebar" />` inside a `<Row>` to reserve
-two regions in a static theme. Structure and size belong to the theme; the [screen hook](hooks.md#pushed-screens)
-supplies each region's nested components and data.
+Use `<Screen instance="brief" size={3} />` and `<Screen instance="release" />` inside a `<Row>` to
+reserve two panels. Each has its own [push hook](hooks.md#pushed-screens) for nested components and
+data. `<Stats instance="work" />` likewise places the stats module without a `module` prop.
 
 ## Tokens
 

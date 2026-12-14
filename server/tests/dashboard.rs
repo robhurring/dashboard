@@ -23,8 +23,8 @@ fn instances_infer_their_module_from_the_id() {
 fn mistakes_name_the_instance() {
     let cases = [
         (json!({ "instances": [ { "id": "a" }, { "id": "a" } ] }), "instances[2]: duplicate"),
-        (json!({ "instances": [ { "id": "Weather" } ] }), "instances[1]"),
-        (json!({ "instances": [ { "id": "a:b:c" } ] }), "module:name"),
+        (json!({ "instances": [ { "id": "Weather/Home" } ] }), "instances[1]"),
+        (json!({ "instances": [ { "id": "a::c" } ] }), "URL-safe"),
         (json!({ "instances": [ { "id": "a", "poll": "sometimes" } ] }), "poll must be"),
         (json!({ "instances": [ {} ] }), "needs an `id`"),
         (json!({ "timezone": "America/New_York" }), "TZ environment variable"),
@@ -36,9 +36,14 @@ fn mistakes_name_the_instance() {
 }
 
 #[test]
-fn ids_follow_module_colon_name() {
+fn ids_are_url_safe_path_segments() {
     assert!(validate_id("weather").is_ok());
     assert!(validate_id("weather:home_2").is_ok());
+    assert!(validate_id("machine-cpu").is_ok());
+    assert!(validate_id("machine:cpu.v2~Test").is_ok());
+    assert!(validate_id("..").is_err());
+    assert!(validate_id("machine/cpu").is_err());
+    assert!(validate_id("machine%2Fcpu").is_err());
     assert!(validate_id("weather:").is_err());
     assert!(validate_id(":home").is_err());
     assert!(validate_id("we ather").is_err());

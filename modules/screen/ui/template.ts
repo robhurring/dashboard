@@ -11,7 +11,7 @@ type Ast = {
 };
 
 type Data = Record<string, JsonValue>;
-export type Node = { name: string; props: Data; children: Node[] };
+export type Node = { name: string; key?: string; props: Data; children: Node[] };
 export const isRecord = (value: unknown): value is Data =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 
@@ -90,10 +90,11 @@ export function parseTemplate(source: string, data: Data): Node[] {
           } else fail("Invalid prop value");
         }
       }
+      const identity = typeof props.key === "string" || typeof props.key === "number" ? String(props.key) : undefined;
       for (const key of Object.keys(props)) {
         if (/^on/i.test(key) || ["key", "ref", "children", "__proto__", "constructor", "prototype", "dangerouslySetInnerHTML"].includes(key)) delete props[key];
       }
-      return [{ name: node.openingElement.name.name, props, children: read(node.children, depth + 1) }];
+      return [{ name: node.openingElement.name.name, key: identity, props, children: read(node.children, depth + 1) }];
     });
   }
   return read(fragment.children, 0);

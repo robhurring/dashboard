@@ -1,5 +1,5 @@
 //! HTTP side of webhooks: discovery (GET) and delivery (POST).
-use crate::hooks::HookError;
+use crate::hooks::{HookAuth, HookError};
 use crate::ws::AppState;
 use axum::{
     Json, Router,
@@ -21,6 +21,8 @@ pub fn routes() -> Router<AppState> {
         .route("/hooks/openapi.json", get(openapi))
         .route("/hooks/{instance}", get(describe_instance))
         .route("/hooks/{instance}/{hook}", get(describe_hook).post(deliver))
+        .route("/instances", get(list_instances).post(update_many))
+        .route("/instances/{instance}", get(describe_update).post(update))
         .layer(DefaultBodyLimit::max(MAX_BODY))
 }
 
@@ -46,12 +48,32 @@ async fn list(State(state): State<AppState>) -> Json<Value> {
 /// Every hook as one OpenAPI 3.1 document, for clients and agents that speak OpenAPI.
 async fn openapi(State(state): State<AppState>, headers: HeaderMap) -> Json<Value> {
     let mut paths = serde_json::Map::new();
+    let mut bulk_properties = serde_json::Map::new();
     for inst in state.supervisor.instances().await {
         let Some(def) = inst.def() else { continue };
         for (name, spec) in &def.hooks {
             paths.insert(format!("/hooks/{}/{name}", inst.id), json!({ "post": spec.openapi_operation(&inst.id, name) }));
+            if name == "push" {
+                let mut operation = spec.openapi_operation(&inst.id, name);
+                let id = inst.id.bytes().map(|b| if b.is_ascii_alphanumeric() { char::from(b).to_string() } else { format!("_{b:02x}") }).collect::<String>();
+                operation["operationId"] = json!(format!("update_instance_{id}"));
+                paths.insert(format!("/instances/{}", inst.id), json!({ "post": operation }));
+                bulk_properties.insert(inst.id.clone(), spec.schema.clone().unwrap_or_else(|| json!({})));
+            }
         }
     }
+    paths.insert("/instances".into(), json!({
+        "get": { "summary": "List updatable instances", "responses": { "200": { "description": "Instance IDs and their update URLs" } } },
+        "post": {
+            "operationId": "update_instances",
+            "summary": "Update multiple instances by ID; updates are independent. Hooks requiring body signatures must be called individually.",
+            "requestBody": { "required": true, "content": { "application/json": { "schema": {
+                "type": "object", "minProperties": 1, "maxProperties": 32, "properties": bulk_properties,
+                "additionalProperties": { "type": "object" }
+            } } } },
+            "responses": { "200": { "description": "Per-instance HTTP statuses in results" }, "400": { "description": "Expected a map of 1 to 32 updates" } }
+        }
+    }));
     Json(json!({
         "openapi": "3.1.0",
         "info": {
@@ -97,6 +119,54 @@ async fn describe_hook(State(state): State<AppState>, Path((instance, hook)): Pa
         Some(spec) => Json(spec.describe(&instance, &hook)).into_response(),
         None => not_found(),
     }
+}
+
+async fn describe_update(State(state): State<AppState>, Path(instance): Path<String>) -> Response {
+    let Some(def) = state.supervisor.instance(&instance).await.and_then(|i| i.def()) else { return not_found() };
+    let Some(spec) = def.hooks.get("push") else { return not_found() };
+    let mut description = spec.describe(&instance, "push");
+    description["path"] = json!(format!("/instances/{instance}"));
+    description["instance"] = json!(instance);
+    description.as_object_mut().unwrap().remove("hook");
+    Json(description).into_response()
+}
+
+async fn list_instances(State(state): State<AppState>) -> Json<Value> {
+    let mut instances = Vec::new();
+    for inst in state.supervisor.instances().await {
+        let Some(def) = inst.def() else { continue };
+        if def.hooks.contains_key("push") {
+            instances.push(json!({ "id": inst.id, "path": format!("/instances/{}", inst.id) }));
+        }
+    }
+    instances.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+    Json(json!({ "instances": instances }))
+}
+
+async fn update(State(state): State<AppState>, Path(instance): Path<String>, headers: HeaderMap, body: Bytes) -> Response {
+    deliver(State(state), Path((instance, "push".into())), headers, body).await
+}
+
+async fn update_many(State(state): State<AppState>, headers: HeaderMap, body: Bytes) -> Response {
+    let Ok(Value::Object(updates)) = serde_json::from_slice(&body) else { return invalid_batch() };
+    if updates.is_empty() || updates.len() > 32 || updates.values().any(|v| !v.is_object()) { return invalid_batch(); }
+    let mut results = serde_json::Map::new();
+    for (id, data) in updates {
+        if state.supervisor.instance(&id).await.and_then(|i| i.def()).and_then(|def| {
+            def.hooks.get("push").map(|spec| matches!(spec.auth, HookAuth::Hmac { .. }))
+        }) == Some(true) {
+            results.insert(id, json!(401));
+            continue;
+        }
+        let body = Bytes::from(data.to_string());
+        let result = update(State(state.clone()), Path(id.clone()), headers.clone(), body).await;
+        results.insert(id, json!(result.status().as_u16()));
+    }
+    Json(json!({ "results": results })).into_response()
+}
+
+fn invalid_batch() -> Response {
+    (StatusCode::BAD_REQUEST, Json(json!({ "error": "expected an object with 1 to 32 instance updates" }))).into_response()
 }
 
 async fn deliver(State(state): State<AppState>, Path((instance, hook)): Path<(String, String)>, headers: HeaderMap, body: Bytes) -> Response {

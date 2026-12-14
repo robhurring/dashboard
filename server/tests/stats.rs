@@ -12,7 +12,7 @@ async fn each_source_replaces_only_its_own_stats() {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
     std::fs::create_dir_all(dir.path().join("modules/stats")).unwrap();
     std::fs::copy(repo.join("modules/stats/module.lua"), dir.path().join("modules/stats/module.lua")).unwrap();
-    // A named instance, as a home might declare one per panel ("work"); the bare "stats" comes on its own.
+    // Only the explicitly configured instance exposes updates.
     std::fs::write(dir.path().join("application.lua"), r#"return { instances = { { id = "stats:work" } } }"#).unwrap();
     std::fs::create_dir_all(dir.path().join("static")).unwrap();
     std::fs::write(dir.path().join("static/index.html"), "x").unwrap();
@@ -25,14 +25,14 @@ async fn each_source_replaces_only_its_own_stats() {
     }).unwrap();
     let s = serve_for_test(cfg).await.unwrap();
     for _ in 0..50 {
-        if s.supervisor.instance("stats:work").await.and_then(|i| i.def()).is_some() && s.supervisor.instance("stats").await.is_some() { break; }
+        if s.supervisor.instance("stats:work").await.and_then(|i| i.def()).is_some() { break; }
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
-    assert!(s.supervisor.instance("stats").await.is_some(), "the bare instance runs without any entry");
+    assert!(s.supervisor.instance("stats").await.is_none(), "loading a module doesn't create a push target");
 
     let push = |body: Value| {
         let body = body.to_string();
-        let url = format!("http://{}/hooks/stats:work/push", s.addr);
+        let url = format!("http://{}/instances/stats:work", s.addr);
         async move { reqwest::Client::new().post(url).bearer_auth("k").body(body).send().await.unwrap().status().as_u16() }
     };
     let state = || async { s.hub.get("stats:work").await.unwrap().state };

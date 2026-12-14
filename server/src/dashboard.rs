@@ -30,13 +30,11 @@ impl Default for DashboardConfig {
 
 pub fn validate_id(id: &str) -> Result<(), String> {
     let ok_part = |p: &str| {
-        !p.is_empty() && p.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '-')
+        !p.is_empty() && p != "." && p != ".."
+            && p.bytes().all(|c| c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b'.' | b'~'))
     };
-    let mut parts = id.split(':');
-    let module = parts.next().unwrap_or_default();
-    let name = parts.next();
-    if parts.next().is_some() || !ok_part(module) || name.is_some_and(|n| !ok_part(n)) {
-        return Err(format!("instance id {id:?} must look like `module` or `module:name` using a-z, 0-9, _ and -"));
+    if !id.split(':').all(ok_part) {
+        return Err(format!("instance id {id:?} must use URL-safe letters, numbers, -, _, ., ~ or :"));
     }
     Ok(())
 }

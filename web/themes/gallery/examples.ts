@@ -19,7 +19,6 @@ export const PAGES = [
   { id: "buttons", title: "Buttons and media" },
   { id: "time", title: "Time and groups" },
   { id: "countdowns", title: "Countdowns and agendas" },
-  { id: "games", title: "Games" },
 ] as const;
 export type PageId = (typeof PAGES)[number]["id"];
 
@@ -221,7 +220,6 @@ export const EXAMPLES: Example[] = [
     { title: "Deploy window", at: SOON + 300 * 60 },
   ] }), rows: 3,
     lua: `ui.agenda { events = state.events, count = 4 }  -- { title, at, end?, icon?, sub? }, any order` },
-  { name: "plinko", page: "games", node: w("plinko"), size: "large" },
 ];
 
 // What each widget is and its options, shown with its first example.
@@ -600,10 +598,6 @@ export const META: Record<string, { summary: string; options: [string, string][]
       ["flash_at", "seconds remaining at which to flash (default 60, 10, 0); an empty list turns off flashes"],
       ["sound", "play a chime at zero (default true)"]
     ]
-  },
-  "plinko": {
-    "summary": "A playable Canvas board. Aim across the top and click or tap to drop, or use the arrow keys and Enter. It fills its panel and takes no props.",
-    "options": []
   },
   "clock": {
     "summary": "A clock that ticks in the browser, with digital, analog or flip digits, in any time zone.",

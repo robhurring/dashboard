@@ -4,7 +4,8 @@ import { Icon } from "@dashboard/widgets/icons";
 import { Inline } from "@dashboard/widgets/Inline";
 import "./stats.css";
 
-type Item = { source?: string; label: string; number: number; tone?: "accent" | "good" | "warn" | "bad"; icon?: string; sub?: string; ring?: boolean };
+export type StatItem = { source?: string; label: string; number: number; tone?: "accent" | "good" | "warn" | "bad"; icon?: string; sub?: string; ring?: boolean };
+type Item = StatItem;
 type Motion = "none" | "pop" | "ring";
 /** How long a tile keeps its motion class; the longest animation (the glow) fits inside. */
 const MOTION_MS = 2300;
@@ -96,13 +97,16 @@ function useSize(): [(el: HTMLElement | null) => void, { width: number; height: 
  */
 export function Stats({ state, config }: CustomProps) {
   const s = state as State | null;
-  const motions = useMotion(s?.items ?? EMPTY);
+  return s ? <StatsTiles items={s.items} config={config} /> : <p className="type-sub italic">Waiting for the first push</p>;
+}
+
+export function StatsTiles({ items: source = EMPTY, config }: { items?: Item[]; config?: CustomProps["config"] }) {
+  const motions = useMotion(source);
   const [ref, size] = useSize();
-  if (!s) return <p className="type-sub italic">Waiting for the first push</p>;
-  if (s.items.length === 0) return <p className="type-sub italic">Nothing to report</p>;
+  if (source.length === 0) return <p className="type-sub italic">Nothing to report</p>;
   // At most `max` tiles (9 by default: past that they get too small to read across a room), first by order.
   const max = typeof config?.max === "number" && config.max > 0 ? config.max : 9;
-  const items = s.items.slice(0, max);
+  const items = source.slice(0, max);
   // fill: a grid sized to the count and the panel, no dead space. flow: fixed tiles that wrap (and scroll).
   const fill = config?.layout !== "flow";
   // left: number and detail at the bottom left, under the label; center: the number in the middle.

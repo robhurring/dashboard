@@ -3,12 +3,37 @@ local function object(value)
   return type(value) == "table" and getmetatable(value) ~= array_mt
 end
 
-local section_schema = {
+local schema = {
   type = "object",
-  required = { "data" },
+  anyOf = { { required = { "template" } }, { required = { "data" } } },
+  additionalProperties = false,
   properties = {
-    template = { type = "string", description = "JSX-style dashboard layout. Required on first push. Empty clears the section." },
-    data = { type = "object", description = "Values referenced by the template as data" },
+    template = {
+      type = "string",
+      description = "Nested dashboard layout using tags like Row, Column, Grid, Flow, Tile, Panel, and Title. "
+        .. "Bind props with {data.path} or {...data.props}. Required on the first push; omit to reuse it. An empty template clears the panel.",
+    },
+    data = { type = "object", description = "Replaces the panel's data object. Omit to keep the existing data, or use an empty object to clear it." },
+  },
+  ["x-dashboard-template"] = {
+    syntax = "Nested JSX-style tags with JSON literals, {data.path}, and {...data.props}. No JavaScript execution. Use key for stable sibling identity.",
+    reference = "https://github.com/robhurring/dashboard/blob/main/docs/hooks.md#pushed-screens",
+    layout = {
+      Row = "Horizontal layout: gap, size", Column = "Vertical layout: gap, size",
+      Grid = "Named grid: areas, columns, rows, gap", Flow = "Wrapping grid: width, unit, gap",
+      Tile = "Flow item: size (small, medium, large), cols, rows", Panel = "Card: size, area, padded",
+      Tabs = "Wrap Tab children", Tab = "One tab: title",
+    },
+    widgets = {
+      Agenda = "events, count, tz, seconds, empty", Badge = "text, tone", Bar = "items, label, unit",
+      Clock = "label, tz, style (digital, analog, flip), seconds, format, date",
+      Countdown = "at, end, label, sub, style, seconds, tz", Donut = "items, center, label",
+      Gauge = "value, max, label, unit, tone", Icon = "name, size", Line = "points, min, max, unit, height",
+      List = "items, empty", Markdown = "text", Progress = "value, max, label, text, tone",
+      Stat = "label, value, sub, icon", Ticker = "items", Timer = "label, duration, flash_at, autostart, sound",
+      Title = "text, sub, icon, size, align, details",
+    },
+    extensions = "Only use custom widgets or named Slots if the screen's theme owner explicitly provides their names and props.",
   },
 }
 
@@ -21,48 +46,30 @@ return {
 
   hooks = {
     push = {
-      description = "Update named sections mounted with <Screen name=… />. Omitted sections stay in place. "
-        .. "Each section takes a JSX-style component template and its JSON data.",
+      description = "Publish a layout, update its data, or send both. Any omitted field is kept; the first push needs a template.",
       auth = { token = "HOOKS_TOKEN" },
-      schema = {
-        anyOf = {
-          { type = "object", required = { "template", "data" }, properties = section_schema.properties },
-          { type = "object", propertyNames = { pattern = "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$" }, additionalProperties = section_schema },
-        },
-      },
+      schema = schema,
       example = {
-        main = {
-          template = [[<Column><Title text={data.heading} /><Row><Panel><Stat {...data.unread} /></Panel><Panel><Progress {...data.build} /></Panel></Row></Column>]],
-          data = {
-            heading = "Work at a glance",
-            unread = { label = "Unread", value = 12, icon = "inbox" },
-            build = { label = "Build", value = 72, text = "72%" },
-          },
+        template = [[<Column><Title text={data.heading} /><Row><Panel><Stat {...data.unread} /></Panel><Panel><Progress {...data.build} /></Panel></Row></Column>]],
+        data = {
+          heading = "Work at a glance",
+          unread = { label = "Unread", value = 12, icon = "inbox" },
+          build = { label = "Build", value = 72, text = "72%" },
         },
       },
       handle = function(ctx, req)
         local body = req.body
-        if not object(body) then error("expected an object of named screen sections") end
-        local updates = type(body.template) == "string" and { main = body } or body
-        local sections = (ctx.state and ctx.state.sections) or {}
-        for name, section in pairs(updates) do
-          if type(name) ~= "string" or #name > 64 or not name:match("^[a-zA-Z][a-zA-Z0-9_-]*$") then
-            error("invalid screen section name")
-          end
-          if not object(section) or not object(section.data) then
-            error("each section needs a data object")
-          end
-          local template = section.template
-          if template == nil and sections[name] then template = sections[name].template end
-          if type(template) ~= "string" then error("a new section needs a string template") end
-          if template == "" then
-            sections[name] = nil
-          else
-            sections[name] = { template = template, data = section.data }
-          end
+        if not object(body) or (body.template == nil and body.data == nil) then error("expected a template or data") end
+        if body.data ~= nil and not object(body.data) then error("expected a data object") end
+        for field in pairs(body) do
+          if field ~= "template" and field ~= "data" then error("unknown field in screen push") end
         end
-        if #json.encode(sections) > 64 * 1024 then error("combined screen sections exceed 64 KiB") end
-        return { sections = sections }
+        local template = body.template
+        if template == nil and ctx.state then template = ctx.state.template end
+        if type(template) ~= "string" then error("expected a string template on the first push") end
+        local state = { template = template, data = body.data or (ctx.state and ctx.state.data) or {} }
+        if #json.encode(state) > 64 * 1024 then error("screen state exceeds 64 KiB") end
+        return state
       end,
     },
   },

@@ -1,5 +1,5 @@
 -- Instances that run whether or not any screen shows them. Screens declare everything else with <Slot>.
--- Push-only modules (hooks and no fetch) need no entry: they run on their own.
+-- Declare a push instance here if it should accept updates before a viewer mounts it.
 return {
   instances = {
     -- { id = "calendar:everyone", module = "calendar", feeds = "home", poll = "always" },

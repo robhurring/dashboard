@@ -265,15 +265,7 @@ impl Supervisor {
     /// Applies application.lua. Declared instances are left alone unless the application now claims them.
     async fn apply(&mut self, modules: ModuleSet, application: DashboardConfig) {
         self.modules = modules;
-        let mut wanted: HashMap<String, InstanceDecl> = application.instances.into_iter().map(|d| (d.id.clone(), d)).collect();
-        // A push-only module needing no config is self-contained: it gets an always-on instance named
-        // after itself, so its hooks answer without any application.lua entry.
-        for (name, def) in &self.modules {
-            let Ok(def) = def else { continue };
-            if def.push_only() && def.required.is_empty() && !wanted.contains_key(name) {
-                wanted.insert(name.clone(), InstanceDecl { id: name.clone(), module: name.clone(), config: serde_json::Value::Object(Default::default()), poll: Poll::Watched });
-            }
-        }
+        let wanted: HashMap<String, InstanceDecl> = application.instances.into_iter().map(|d| (d.id.clone(), d)).collect();
         let gone: Vec<String> = self
             .scheds
             .iter()

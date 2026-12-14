@@ -1,0 +1,4 @@
+{
+  "template": "<Panel><Markdown text={data.handoff} /></Panel>",
+  "data": { "handoff": "## Handoff\n\n- [x] Smoke tests passed\n- [ ] Finish rolling out to all regions" }
+}
