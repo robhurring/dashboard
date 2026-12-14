@@ -9,16 +9,18 @@
 set -euo pipefail
 
 # The dashboard's hostname, and optionally the LAN IP to pin it to (a hosts override, for when local DNS
-# cannot be trusted). `just pi` passes both from your .env.
+# cannot be trusted). `just pi` passes both from your .env. DASHBOARD_URL opens something other than the
+# host's front page, e.g. "http://dashboard.example.com/?page=work-screen" to start on one page.
 DASHBOARD_HOST="${DASHBOARD_HOST:?set DASHBOARD_HOST, e.g. dashboard.example.com}"
 DASHBOARD_IP="${DASHBOARD_IP:-}"
+DASHBOARD_URL="${DASHBOARD_URL:-http://$DASHBOARD_HOST}"
 
 # What kiosk.sh opens, and the display power settings display.sh reads. Values are quoted for the shell
 # (the cron ranges have spaces). `setup.sh settings` writes just this file; `just pi push` uses that.
 write_settings() {
   mkdir -p "$HOME/.config"
   {
-    printf 'DASHBOARD_URL=%q\n' "http://$DASHBOARD_HOST"
+    printf 'DASHBOARD_URL=%q\n' "$DASHBOARD_URL"
     printf 'KIOSK_DIM_WHEN=%q\n' "${KIOSK_DIM_WHEN:-}"
     printf 'KIOSK_DIM_AFTER=%q\n' "${KIOSK_DIM_AFTER:-10}"
     printf 'KIOSK_DIM_LEVEL=%q\n' "${KIOSK_DIM_LEVEL:-15}"

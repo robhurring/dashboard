@@ -58,6 +58,9 @@ DASHBOARD_IP=192.168.1.10              # optional: pin that name to this IP in t
 PI_HOST=pi                             # the Pi's ssh host: an alias, or user@host
 ```
 
+To open something other than the front page, set `DASHBOARD_URL` to the whole address, for example
+`DASHBOARD_URL=http://dashboard.example.com/?page=work-screen` to start on one page of the theme.
+
 Display power settings (dimming and sleeping on a schedule) also go in `.env`: see
 [Display power](#display-power).
 

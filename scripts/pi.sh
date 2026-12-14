@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Settings from the environment, else .env: PI_HOST, DASHBOARD_HOST, DASHBOARD_IP and the KIOSK_* display settings.
-SETTINGS=(PI_HOST DASHBOARD_HOST DASHBOARD_IP KIOSK_DIM_WHEN KIOSK_DIM_AFTER KIOSK_DIM_LEVEL KIOSK_SLEEP_WHEN KIOSK_SLEEP_AFTER)
+SETTINGS=(PI_HOST DASHBOARD_HOST DASHBOARD_IP DASHBOARD_URL KIOSK_DIM_WHEN KIOSK_DIM_AFTER KIOSK_DIM_LEVEL KIOSK_SLEEP_WHEN KIOSK_SLEEP_AFTER)
 if [[ -f .env ]]; then
   for var in "${SETTINGS[@]}"; do
     [[ -n "${!var:-}" ]] || eval "$(grep -E "^$var=" .env | tail -1 | sed 's/^/export /' || true)"
@@ -29,7 +29,7 @@ fi
 # NAME=value pairs for the Pi, quoted for its shell.
 remote_env() {
   local var out=""
-  for var in DASHBOARD_HOST DASHBOARD_IP KIOSK_DIM_WHEN KIOSK_DIM_AFTER KIOSK_DIM_LEVEL KIOSK_SLEEP_WHEN KIOSK_SLEEP_AFTER; do
+  for var in DASHBOARD_HOST DASHBOARD_IP DASHBOARD_URL KIOSK_DIM_WHEN KIOSK_DIM_AFTER KIOSK_DIM_LEVEL KIOSK_SLEEP_WHEN KIOSK_SLEEP_AFTER; do
     out+="$var=$(printf %q "${!var:-}") "
   done
   echo "$out"
