@@ -128,6 +128,19 @@ export const EXAMPLES: Example[] = [
   { name: "line", variant: "A tone and its own range", page: "trends", node: w("line", { points: temps, label: "Outside", unit: "°", tone: "good", height: 5 }) },
   { name: "bar", page: "charts", node: w("bar", { label: "Steps", unit: "k", items: [{ label: "M", value: 8.2 }, { label: "T", value: 11.4 }, { label: "W", value: 6.1 }, { label: "T", value: 9.8 }, { label: "F", value: 12.3 }] }), rows: 2 },
   { name: "donut", page: "charts", node: w("donut", { center: 48, label: "Disk (GB)", items: [{ label: "Media", value: 28 }, { label: "Backups", value: 12 }, { label: "Other", value: 8 }] }), rows: 2 },
+  { name: "table", page: "charts", node: w("table", {
+    columns: [{ key: "service", label: "Service" }, { key: "p99", label: "p99", unit: "ms" }, { key: "errors", label: "Errors", bar: true }, { key: "state", label: "" }],
+    rows: [
+      { service: "api", p99: 182, errors: 4, state: { text: "ok", tone: "good", badge: true } },
+      { service: "web", p99: 94, errors: 0, state: { text: "ok", tone: "good", badge: true } },
+      { service: "worker", p99: 410, errors: 23, state: { text: "degraded", tone: "warn", badge: true } },
+    ],
+  }), rows: 2 },
+  { name: "table", variant: "Rows as arrays, shaded", page: "charts", node: w("table", {
+    compact: true, zebra: true,
+    columns: ["Region", { label: "Pods", unit: "%", bar: true, max: 100 }],
+    rows: [["us-east", 100], ["us-west", 82], ["eu-central", 46], ["ap-south", 12]],
+  }), rows: 2 },
   { name: "donut", variant: "A budget", page: "charts", node: w("donut", { center: "$620", label: "October", items: [{ label: "Groceries", value: 310 }, { label: "Dining", value: 140 }, { label: "Fuel", value: 90 }, { label: "Other", value: 80 }] }), rows: 2 },
 
   // Text
@@ -280,6 +293,17 @@ export const META: Record<string, { summary: string; options: [string, string][]
       ]
     ]
   },
+  "table": {
+    "summary": "Rows of values under their column headings. Numeric columns line up on the right by themselves, and a column can draw each number as a bar behind its value.",
+    "options": [
+      ["columns", "`{ key, label, align, width, unit, tone }` per column, or a plain string for a heading that is also the field name"],
+      ["rows", "one object per row (keyed by column), or one array per row in column order; without `columns`, an object row's keys become the headings"],
+      ["(cells)", "a string or number, or `{ text, value, tone, badge, icon }` for a colored cell, a pill or an icon"],
+      ["bar, max", "on a column: fill each cell behind its number, out of `max` (default the column's largest)"],
+      ["compact, zebra", "tighter rows; shade every other row"],
+      ["empty", "what to show when there are no rows"]
+    ]
+  },
   "ticker": {
     "summary": "Rows of label, value and change, colored up or down.",
     "options": [
@@ -371,6 +395,10 @@ export const META: Record<string, { summary: string; options: [string, string][]
       [
         "(children)",
         "`ui.row`s, as array entries or `children`"
+      ],
+      [
+        "items",
+        "`{ title, meta, badge }` rows, for callers that can't nest widgets (a pushed screen's `<List items={…} />`)"
       ],
       [
         "empty",

@@ -9,6 +9,7 @@ import { Icon } from "./icons";
 import { List } from "./List";
 import { Row } from "./Row";
 import { Stat } from "./Stat";
+import { Table } from "./Table";
 import { Badge, Text } from "./Text";
 import { Markdown } from "./Markdown";
 import { AudioWidget, ImageWidget } from "./Media";
@@ -28,7 +29,7 @@ function IconWidget({ name, size = 20 }: { name?: string; size?: number }) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const WIDGETS: Record<string, ComponentType<any>> = { icon: IconWidget, stat: Stat, ticker: Ticker, list: List, row: Row, clock: Clock, group: Group, gauge: Gauge, line: Line, bar: BarWidget, donut: Donut, text: Text, markdown: Markdown, badge: Badge, image: ImageWidget, audio: AudioWidget, progress: Progress, button: Button, toggle: Toggle, slider: Slider, choice: Choice, title: Title, countdown: Countdown, agenda: Agenda, timer: Timer };
+const WIDGETS: Record<string, ComponentType<any>> = { icon: IconWidget, stat: Stat, ticker: Ticker, list: List, row: Row, clock: Clock, group: Group, gauge: Gauge, line: Line, bar: BarWidget, donut: Donut, text: Text, markdown: Markdown, badge: Badge, image: ImageWidget, audio: AudioWidget, progress: Progress, button: Button, toggle: Toggle, slider: Slider, choice: Choice, title: Title, countdown: Countdown, agenda: Agenda, timer: Timer, table: Table };
 
 /*
  * Custom widgets: files in the WIDGETS_DIR folders (local/widgets by default), each default-exporting a
