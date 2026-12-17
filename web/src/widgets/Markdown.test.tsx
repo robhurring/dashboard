@@ -57,3 +57,27 @@ describe("ui.markdown", () => {
     expect(container.querySelector("b")).toBeNull();
   });
 });
+
+describe("ui.markdown font_size", () => {
+  const block = (props: Record<string, unknown>) => md(props).container.firstElementChild as HTMLElement;
+
+  test("a multiple scales the whole block, headings and code with it", () => {
+    expect(block({ text: "# Hi", font_size: 1.4 }).style.fontSize).toBe("1.4em");
+  });
+
+  test("named steps", () => {
+    expect(block({ text: "# Hi", font_size: "large" }).style.fontSize).toBe("1.3em");
+    expect(block({ text: "# Hi", font_size: "huge" }).style.fontSize).toBe("1.7em");
+  });
+
+  test("fontSize spells the same prop, for layouts written in camelCase", () => {
+    expect(block({ text: "# Hi", fontSize: 2 }).style.fontSize).toBe("2em");
+  });
+
+  test("silly sizes are clamped, and nonsense leaves the panel's own size alone", () => {
+    expect(block({ text: "# Hi", font_size: 40 }).style.fontSize).toBe("4em");
+    expect(block({ text: "# Hi", font_size: 0.01 }).style.fontSize).toBe("0.5em");
+    expect(block({ text: "# Hi", font_size: "enormous" }).style.fontSize).toBe("");
+    expect(block({ text: "# Hi" }).style.fontSize).toBe("");
+  });
+});

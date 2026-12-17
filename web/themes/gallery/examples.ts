@@ -154,6 +154,7 @@ export const EXAMPLES: Example[] = [
   { name: "text", variant: "A digest", page: "text", node: w("text", { text: "### Today\n- **Standup** moved to 10:00\n- Dentist at 4\n- Package arriving" }) },
   { name: "markdown", page: "text", node: w("markdown", { text: releaseNotes }), lua: `ui.markdown { text = [[\n${releaseNotes}\n]] }` },
   { name: "markdown", variant: "Links as plain text", page: "text", node: w("markdown", { text: kitchenNotes, links: false }), lua: `ui.markdown { links = false, text = [[\n${kitchenNotes}\n]] }` },
+  { name: "markdown", variant: "Bigger, for across the room", page: "text", node: w("markdown", { text: kitchenNotes, links: false, font_size: "large" }), lua: `ui.markdown { links = false, font_size = "large", text = [[\n${kitchenNotes}\n]] }` },
 
   // Lists and badges
 
@@ -449,6 +450,10 @@ export const META: Record<string, { summary: string; options: [string, string][]
       [
         "links",
         "`false` renders links as plain text, for screens that must never navigate away (default: links open in a new tab)"
+      ],
+      [
+        "font_size",
+        "scales the whole block, headings and code with it: a multiple of the panel's text (0.5 to 4), or `small`, `normal`, `large`, `huge`"
       ]
     ]
   },

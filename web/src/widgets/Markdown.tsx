@@ -61,9 +61,29 @@ const withLinks: Components = {
 
 const withoutLinks: Components = { ...base, a: ({ children }) => <span className="text-accent">{children}</span> };
 
-export function Markdown({ text = "", links = true }: { text?: string; links?: boolean }) {
+/** Named steps for `font_size`, as multiples of the panel's text. */
+const STEPS: Record<string, number> = { small: 0.85, normal: 1, large: 1.3, huge: 1.7 };
+
+type Props = {
+  text?: string;
+  links?: boolean;
+  /** Scales the whole block (headings, code and tables with it): a step name or a multiple, 0.5 to 4. */
+  font_size?: number | string;
+  /** The same prop under its JSX spelling, for layouts written in camelCase. */
+  fontSize?: number | string;
+};
+
+/** The multiple `font_size` asks for, or nothing when it says nothing usable. */
+export function markdownScale(asked: number | string | undefined): number | undefined {
+  if (typeof asked === "string" && asked in STEPS) return STEPS[asked];
+  const n = typeof asked === "string" ? Number(asked) : asked;
+  return typeof n === "number" && Number.isFinite(n) ? Math.min(4, Math.max(0.5, n)) : undefined;
+}
+
+export function Markdown({ text = "", links = true, font_size, fontSize }: Props) {
+  const scale = markdownScale(font_size ?? fontSize);
   return (
-    <div className="h-full min-h-0 scroll pr-[0.35em] text-ink">
+    <div className="h-full min-h-0 scroll pr-[0.35em] text-ink" style={scale === undefined ? undefined : { fontSize: `${scale}em` }}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml components={links ? withLinks : withoutLinks}>{text}</ReactMarkdown>
     </div>
   );

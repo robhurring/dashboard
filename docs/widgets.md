@@ -425,6 +425,7 @@ just deploy prod
 |---|---|
 | `text` | markdown, GitHub-flavoured |
 | `links` | `false` renders links as plain text, for screens that must never navigate away (default: links open in a new tab) |
+| `font_size` | scales the whole block, headings and code with it: a multiple of the panel's text (0.5 to 4), or `small`, `normal`, `large`, `huge` |
 
 ### Links as plain text
 
@@ -432,6 +433,23 @@ just deploy prod
 
 ```lua
 ui.markdown { links = false, text = [[
+### Kitchen
+
+> Dishwasher runs at **10 pm**.
+
+1. Empty the compost
+2. Water the basil
+
+Recipe: [shakshuka](https://example.com/shakshuka)
+]] }
+```
+
+### Bigger, for across the room
+
+<img src="images/widgets/markdown-bigger-for-across-the-room.png" alt="ui.markdown: Bigger, for across the room" width="300">
+
+```lua
+ui.markdown { links = false, font_size = "large", text = [[
 ### Kitchen
 
 > Dishwasher runs at **10 pm**.
