@@ -66,7 +66,7 @@ export function Screen({ state }: CustomProps) {
       return { error: error instanceof Error ? error.message : "Invalid layout" };
     }
   }, [state]);
-  if (parsed === null) return <p className="type-sub">Waiting for the first push</p>;
+  if (parsed === null) return null;
   if ("error" in parsed) return <p role="alert" className="type-sub text-warn">Invalid screen layout: {parsed.error}</p>;
   return <div className="flex h-full min-h-0 min-w-0 flex-col">{renderNodes(parsed.nodes, components)}</div>;
 }

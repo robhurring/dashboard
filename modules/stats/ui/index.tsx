@@ -74,7 +74,7 @@ export function gridFor(count: number, width: number, height: number): { cols: n
 
 /**
  * The element's size, kept current. A callback ref, so measuring starts whenever the element appears
- * (the grid only renders once there are stats, after the waiting message).
+ * (the grid only renders once there are stats; until then the frame shows the holding pane).
  */
 function useSize(): [(el: HTMLElement | null) => void, { width: number; height: number }] {
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -97,7 +97,7 @@ function useSize(): [(el: HTMLElement | null) => void, { width: number; height: 
  */
 export function Stats({ state, config }: CustomProps) {
   const s = state as State | null;
-  return s ? <StatsTiles items={s.items} config={config} /> : <p className="type-sub italic">Waiting for the first push</p>;
+  return s ? <StatsTiles items={s.items} config={config} /> : null;
 }
 
 export function StatsTiles({ items: source = EMPTY, config }: { items?: Item[]; config?: CustomProps["config"] }) {

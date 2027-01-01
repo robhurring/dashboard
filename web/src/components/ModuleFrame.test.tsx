@@ -152,20 +152,23 @@ describe("ModuleFrame", () => {
     expect(document.querySelector('header [data-icon="cloud-sun"]')).toBeNull();
   });
 
-  test("a push-only module before its first push renders its waiting state, not a spinner", async () => {
-    registerComponent("slack", "SlackStats", ({ state }: CustomProps) => <div>{state ? "stats" : "Waiting for the first push"}</div>);
+  test("a push-only module before its first push shows the holding pane with its endpoint and module, not a spinner", async () => {
+    registerComponent("slack", "SlackStats", ({ state }: CustomProps) => <div>{state ? "stats" : "empty"}</div>);
     useData.setState({
       catalog: [{ id: "slack", module: "slack", kind: "state", component: "SlackStats", title: null, icon: null, push_only: true }],
       instances: { slack: { rev: 0, kind: "state", state: null, config: {}, view: null, component: "SlackStats", status: status({ ok: false, fetched_at: null }) } },
     });
     render(<ModuleFrame id="slack" title="Slack" chrome="full" />);
     expect(await screen.findByText("Waiting for the first push")).toBeInTheDocument();
+    expect(screen.getByTestId("waiting")).toHaveTextContent("POST /instances/slack");
+    expect(screen.getByTestId("waiting")).toHaveTextContent(/slack$/);
+    expect(screen.queryByText("empty")).toBeNull();
     expect(screen.queryByTestId("loading-spinner")).toBeNull();
     expect(screen.queryByRole("button", { name: /out of date/i })).toBeNull();
   });
 
-  test("a push-only module whose only message so far is a status still renders its component", async () => {
-    registerComponent("pushed", "Tiles", ({ state }: CustomProps) => <div>{state ? "tiles" : "Waiting for the first push"}</div>);
+  test("a push-only module whose only message so far is a status shows the holding pane", async () => {
+    registerComponent("pushed", "Tiles", ({ state }: CustomProps) => <div>{state ? "tiles" : "empty"}</div>);
     useData.setState({ catalog: [{ id: "pushed", module: "pushed", kind: "state", component: "Tiles", title: null, icon: null, push_only: true }], instances: {} });
     // A status before any snapshot: what the server sends for an instance that has never had data.
     useData.getState().apply({ type: "status", instance: "pushed", status: status({ ok: false, fetched_at: null }) });

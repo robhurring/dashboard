@@ -62,9 +62,9 @@ describe("Stats panel", () => {
     expect(screen.queryByText("slack")).toBeNull();
   });
 
-  test("before the first push it says it is waiting", () => {
-    render(<Stats {...props(null)} />);
-    expect(screen.getByText("Waiting for the first push")).toBeInTheDocument();
+  test("before the first push it renders nothing: the frame shows the holding pane", () => {
+    const { container } = render(<Stats {...props(null)} />);
+    expect(container).toBeEmptyDOMElement();
   });
 
   test("the grid fills the panel: columns and rows chosen from the count and the panel's shape", () => {

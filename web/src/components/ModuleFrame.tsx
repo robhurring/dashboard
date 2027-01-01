@@ -6,6 +6,7 @@ import { WidgetTree } from "../widgets/WidgetTree";
 import { Title } from "../widgets/Title";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { customComponent } from "./registry";
+import { Waiting } from "./Waiting";
 
 export type Density = "compact" | "normal" | "large";
 export type Chrome = "full" | "minimal" | "none";
@@ -35,17 +36,19 @@ export function ModuleFrame({ id, title, icon: iconProp, density = "normal", chr
   const chrome: Chrome = chromeProp ?? (custom ? "none" : "full");
   const status = slice?.status ?? null;
   const stale = status !== null && !status.ok && (slice?.rev ?? 0) > 0;
-  // Push-only modules have nothing to load: before the first push they render their own waiting state.
+  // Push-only modules have nothing to load: before the first push the frame shows a holding pane.
   const firstLoad = !!info && !info.push_only && !status?.load_error && (!slice || slice.rev === 0);
   const refetching = useDelayed(!firstLoad && !!status?.loading, SPINNER_DELAY_MS);
   const spinner = <LoaderCircle data-testid="loading-spinner" aria-label="loading" className="size-4 shrink-0 animate-spin text-ink-muted" />;
-  const phase = !info ? "unknown" : status?.load_error ? "error" : firstLoad ? "loading" : "content";
+  const waiting = !!info?.push_only && !!slice && slice.state == null && !slice.view;
+  const phase = !info ? "unknown" : status?.load_error ? "error" : firstLoad ? "loading" : waiting ? "waiting" : "content";
   const heading = interpolate(title ?? info?.title ?? id, { config: slice?.config ?? {}, state: slice?.state ?? {}, status: status ?? {} });
 
   let body;
   if (!info) body = <p className="text-sm text-ink-muted">Unknown instance {id}</p>;
   else if (status?.load_error) body = <p role="alert" className="type-sub text-bad">{status.load_error}</p>;
   else if (firstLoad || !slice) body = <p className="type-sub flex items-center gap-2">{spinner}Loading…</p>;
+  else if (waiting) body = <Waiting id={id} module={info.module} />;
   else if (slice.view) body = <WidgetTree node={slice.view} send={send} />;
   // Before any data a slice only carries status, so its kind is a placeholder: the catalog knows the real one.
   else if ((slice.rev > 0 ? slice.kind : info.kind) === "state" && (component || info.component)) {
